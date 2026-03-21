@@ -19,7 +19,7 @@
 
 ## 🔗 Enlaces rápidos
 
-- 🚀 [Demo en vivo — Streamlit Community Cloud](#) *(enlace disponible próximamente)*
+- 🚀 [Demo en vivo — Streamlit Community Cloud](https://monitorboe.streamlit.app/)
 - 📂 [Repositorio GitHub](https://github.com/jose-antarias)
 - 👤 [Portfolio del autor](https://ja-lombardero.vercel.app/)
 
