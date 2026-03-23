@@ -13,15 +13,13 @@
 
 ---
 
-**Monitor automatizado de edictos de procedimientos concursales publicados en el Tablón Edictal Judicial Único del BOE. Extrae, estructura y exporta la información relevante con filtrado por ámbito geográfico, selección de fechas e historial de ejecuciones.**
+**Monitor automatizado de los edictos de procedimientos concursales publicados en el Tablón Edictal Judicial Único del BOE. Extrae, estructura y exporta la información relevante con filtrado por ámbito geográfico, selección de fechas e historial de ejecuciones.**
 
 ---
 
-## 🔗 Enlaces rápidos
+## 🔗 Prueba la aplicación en tu navegador
 
 - 🚀 [Demo en vivo — Streamlit Community Cloud](https://monitorboe.streamlit.app/)
-- 📂 [Repositorio GitHub](https://github.com/jose-antarias)
-- 👤 [Portfolio del autor](https://ja-lombardero.vercel.app/)
 
 ---
 
@@ -38,11 +36,11 @@ La aplicación accede al BOE, navega por el suplemento judicial correspondiente 
 El filtrado por Galicia está especialmente orientado al uso interno en la **Diputación Provincial de Lugo**, aunque la opción de procesar todos los edictos de España hace que la herramienta sea igualmente válida para cualquier organización a nivel nacional.
 
 > [!NOTE]
-> **Aviso de precisión:** Esta plataforma es un recurso diseñado con fines demostrativos y/o educativos. Su estructura y contenido han sido desarrollados mediante metodologías de **Vibe Coding** (IA Generativa), por lo que es posible que existan omisiones o errores de interpretación. Si detectas cualquier error o área de mejora, te agradecería que me lo comunicaras para proceder a su análisis y subsanación.
+> **Aviso de precisión:** Esta aplicación es un recurso diseñado con fines demostrativos y/o educativos. Su estructura y contenido han sido desarrollados mediante metodologías de **Vibe Coding** (IA Generativa), por lo que es posible que existan omisiones o errores en la ejecución. Si detectas cualquier error o área de mejora, te agradecería que me lo comunicaras para proceder a su análisis y subsanación.
 
 ---
 
-## ✨ Características
+## 📌  Características principales
 
 - 🔍 **Scraping automático del BOE** — accede al Tablón Edictal Judicial Único y extrae todos los edictos de procedimientos concursales de la fecha indicada.
 - 📅 **Selección flexible de fechas** — búsqueda por fecha única o por rango de fechas con selector de calendario.
@@ -104,7 +102,7 @@ Este ecosistema ha sido desarrollado íntegramente mediante **AI-Driven Developm
 ### 1. Clonar el repositorio
 
 ```bash
-git clone https://github.com/jose-antarias/monitor-boe.git
+git clone https://github.com/ariaslombardero/monitor-boe.git
 cd monitor-boe
 ```
 
@@ -161,7 +159,7 @@ Este proyecto está bajo la Licencia **MIT**. Consulta el archivo [LICENSE](./LI
 
 Esta aplicación forma parte de un portfolio de soluciones tecnológicas conceptualizadas, desarrolladas y desplegadas en entornos cloud para su aplicación en el sector público. Mi objetivo es demostrar cómo el uso estratégico de modelos avanzados de IA (Vibe Coding) puede escalar radicalmente la digitalización, la operatividad y la alfabetización tecnológica de la Administración.
 
-🔗 [Consulta mi portfolio completo de aplicaciones y trayectoria profesional](https://ja-lombardero.vercel.app/)
+🔗 [Consulta mi portfolio completo de aplicaciones y trayectoria profesional](https://ariaslombardero.es/)
 
 ---
 
