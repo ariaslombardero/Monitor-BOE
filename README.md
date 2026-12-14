@@ -1,56 +1,116 @@
-# Monitor BOE — Edictos concursales
+# 📰 Monitor de edictos concursales del BOE
 
-![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?style=flat-square&logo=python&logoColor=white)
-![Streamlit](https://img.shields.io/badge/Streamlit-1.x-FF4B4B?style=flat-square&logo=streamlit&logoColor=white)
-![BeautifulSoup](https://img.shields.io/badge/BeautifulSoup4-scraping-4B8BBE?style=flat-square)
-![Pandas](https://img.shields.io/badge/Pandas-data-150458?style=flat-square&logo=pandas&logoColor=white)
-![Estado](https://img.shields.io/badge/Estado-activo-28a745?style=flat-square)
-![Licencia](https://img.shields.io/badge/Licencia-MIT-yellow?style=flat-square)
+<div align="center">
 
----
+![Vite](https://img.shields.io/badge/Vite-6-646CFF?style=for-the-badge&logo=vite)
+![React](https://img.shields.io/badge/React-19-61DAFB?style=for-the-badge&logo=react)
+![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?style=for-the-badge&logo=typescript)
+![TailwindCSS](https://img.shields.io/badge/TailwindCSS-4-06B6D4?style=for-the-badge&logo=tailwindcss)
+![Vitest](https://img.shields.io/badge/Vitest-pruebas-6E9F18?style=for-the-badge&logo=vitest)
+![Versión](https://img.shields.io/badge/Versión-2.0-B8102A?style=for-the-badge)
+![Estado](https://img.shields.io/badge/Estado-Activo-success?style=for-the-badge)
 
-<img src="./thumbnail.png" alt="Monitor BOE — captura de pantalla principal" width="100%" style="border-radius:8px;" />
+**Busca en el Tablón Edictal Judicial Único del BOE los edictos de procedimientos concursales, extrae sus datos y genera informes descargables, con el PDF firmado de cada edicto a un clic.**
 
----
+<br/>
 
-**Monitor automatizado de los edictos de procedimientos concursales publicados en el Tablón Edictal Judicial Único del BOE. Extrae, estructura y exporta la información relevante con filtrado por ámbito geográfico, selección de fechas e historial de ejecuciones.**
+<img src="./docs/capturas/inicio.png" alt="Monitor de edictos concursales del BOE al iniciarse: el ámbito, las fechas y el botón Buscar edictos" width="100%" />
 
----
+<br/>
 
-## 🔗 Prueba la aplicación en tu navegador
+[🎯 Qué es](#-qué-es-el-monitor-de-edictos-concursales-del-boe) · [📌 Características](#-características) · [⚖️ Cómo busca](#️-cómo-busca-y-extrae-los-datos) · [🗓️ Fuentes](#️-fuentes-de-los-datos-y-comprobación-del-filtro) · [🏗️ Arquitectura](#️-arquitectura) · [⚡ Instalación](#-instalación-y-puesta-en-marcha) · [📄 Uso](#-uso)
 
-- 🚀 [Demo en vivo — Streamlit Community Cloud](https://monitorboe.streamlit.app/)
-
----
-
-> **Nota:** Este proyecto demuestra la viabilidad de crear plataformas digitales de alta complejidad técnica y visual utilizando exclusivamente metodologías de **Vibe Coding** (Inteligencia Artificial Generativa), acelerando radicalmente el ciclo de desarrollo desde la idea al despliegue.
+</div>
 
 ---
 
-## 📖 Descripción detallada
+> **Nota:** Este proyecto demuestra la viabilidad de crear herramientas de productividad avanzadas utilizando metodologías de **Vibe Coding** (Inteligencia Artificial Generativa), acelerando radicalmente el ciclo de desarrollo desde la idea al despliegue.
 
-El **Monitor BOE** es una aplicación web desarrollada con Streamlit que automatiza la consulta diaria del [Tablón Edictal Judicial Único](https://www.boe.es/edictos_judiciales/) del Boletín Oficial del Estado. Su objetivo es facilitar a profesionales jurídicos, administraciones públicas y operadores económicos la detección temprana de procedimientos concursales que les puedan afectar.
+---
 
-La aplicación accede al BOE, navega por el suplemento judicial correspondiente a la fecha indicada, identifica todos los edictos de procedimientos concursales, extrae los datos estructurados de cada uno (deudor, NIF/CIF, número de concurso, fecha del auto) y genera informes listos para descargar en los formatos más habituales.
+## 🎯 ¿Qué es el Monitor de edictos concursales del BOE?
 
-El filtrado por Galicia está especialmente orientado al uso interno en la **Diputación Provincial de Lugo**, aunque la opción de procesar todos los edictos de España hace que la herramienta sea igualmente válida para cualquier organización a nivel nacional.
+El **Monitor de edictos concursales del BOE** es una aplicación web que busca en el [Tablón Edictal Judicial Único](https://www.boe.es/edictos_judiciales/) del BOE los edictos de procedimientos concursales, extrae sus datos, estructura la información y genera informes descargables en TXT, PDF, Word, Markdown, Excel y JSON. Permite filtrar los edictos de Galicia, de la provincia de Lugo o de toda España, buscar por fecha concreta o rango de fechas, y guarda un historial de las últimas búsquedas.
+
+**Nota sobre el uso:** Esta aplicación está pensada como un apoyo para facilitar la labor del personal técnico y administrativo. No pretende sustituir el criterio técnico, la supervisión ni la capacidad de decisión del personal especializado ni de los servicios jurídicos. El texto oficial es siempre el del BOE.
+
+> 🏛️ Esta aplicación forma parte del conjunto de herramientas tecnológicas de [**MencIA**](https://mencia.deputacionlugo.org/), la estrategia de Inteligencia Artificial de la Diputación de Lugo.
 
 > [!NOTE]
-> **Aviso de precisión:** Esta aplicación es un recurso diseñado con fines demostrativos y/o educativos. Su estructura y contenido han sido desarrollados mediante metodologías de **Vibe Coding** (IA Generativa), por lo que es posible que existan omisiones o errores en la ejecución. Si detectas cualquier error o área de mejora, te agradecería que me lo comunicaras para proceder a su análisis y subsanación.
+> **Privacidad:** la aplicación no tiene base de datos ni guarda edictos: cada búsqueda lee el BOE en ese momento, y las funciones del servidor solo hacen de pasarela porque el BOE no deja leer sus páginas desde el navegador. La lista de deudores, el historial y las preferencias se guardan solo en tu navegador, y el cruce se hace en tu equipo. No usa modelos de IA.
 
 ---
 
-## 📌  Características principales
+## 📌 Características
 
-- 🔍 **Scraping automático del BOE** — accede al Tablón Edictal Judicial Único y extrae todos los edictos de procedimientos concursales de la fecha indicada.
-- 📅 **Selección flexible de fechas** — búsqueda por fecha única o por rango de fechas con selector de calendario.
-- 🗺️ **Filtrado geográfico** — opción de procesar solo edictos de Galicia o todos los edictos de España.
-- 📊 **Tabla de resultados interactiva** — visualización clara con deudor, CIF/DNI/NIE, número de concurso, fecha del auto y enlace directo al edicto original.
-- 📈 **Métricas de resumen** — tarjetas con número de edictos encontrados, total de candidatos en la jornada y tiempo de proceso.
-- 📥 **Exportación múltiple** — descarga de resultados en Excel (.xlsx), JSON y TXT con un solo clic.
-- 📚 **Historial de ejecuciones** — almacena las últimas 10 búsquedas para recuperar resultados anteriores sin necesidad de volver a ejecutar el scraping.
-- 📄 **Texto completo de los edictos** — visualización del contenido íntegro de cada edicto directamente en la aplicación, con formato fiel al original del BOE.
-- 🌗 **Diseño adaptativo claro/oscuro** — interfaz que responde automáticamente al tema seleccionado en Streamlit.
+- 🗺️ **Galicia completa** — Un edicto es gallego si el BOE lo publica bajo A Coruña, Lugo, Ourense o Pontevedra, sea cual sea el juzgado que lo emite. Así entran todos los partidos judiciales, también los que no son capital de provincia, como O Porriño. Una lista de ciudades gallegas sirve de red de seguridad: si no coincide con la provincia del BOE, el edicto entra igualmente con el aviso «Revisar el ámbito». También se puede elegir **Provincia de Lugo** o **Toda España**.
+- 📅 **Cuatro formas de elegir las fechas** — **Último publicado** (por defecto), **Un día**, **Desde – hasta** (hasta un mes) y **Desde mi última consulta**, que cubre los días que faltan, fines de semana incluidos. Las fechas de más de 4 meses se avisan antes de buscar.
+- ⚡ **Resultados según llegan** — Los edictos se leen ocho a la vez y cada tarjeta se rellena cuando llega, con la barra «Leídos 21 de 115» y el botón **Cancelar**. Un día de Galicia tarda alrededor de un segundo; once días (115 edictos), unos 8 segundos.
+- 📝 **El TXT de siempre, con mejores datos** — Mismo nombre de archivo, misma cabecera y el mismo bloque «DOCUMENTO 001» por edicto, con la información adicional completa. Lo que no se detecta sigue diciendo «(ver texto completo del edicto)».
+- 🔎 **Deudor y CIF/DNI/NIE validados** — El deudor se busca en «Identificación del concursado», en frases como «concurso de D./Dña./la mercantil…» y en DESTINATARIOS. El CIF/DNI/NIE solo se da si su letra o carácter de control es correcto, y se descarta el del administrador concursal. En una muestra de edictos reales aciertan en más del 95 % de los casos.
+- ⚠️ **Control equivocado, avisado** — Si el edicto publica un CIF/DNI/NIE cuya letra no corresponde al número, se muestra en ámbar con el aviso «La letra no corresponde al número: compruébelo en el PDF». No se corrige, porque el error puede estar en la letra o en el número. Los DNI con cifras tapadas («12XXXX78Z») se muestran como «parcial».
+- 📄 **La información adicional, a la vista** — En cada tarjeta, con el CIF/DNI/NIE resaltado y «Seguir leyendo» si es larga. **Ver el edicto completo** despliega los demás apartados tal como los publica el BOE: órgano judicial, procedimiento, resolución procesal y destinatarios.
+- 🗓️ **Días y filtros** — En una búsqueda de varios días, cada día es un botón con sus edictos («vie. 04/12 · 9 edictos»). Con el buscador de resultados y **Solo coincidencias** se filtra la lista. Las descargas recogen lo que se ve: el botón dice «Descargar TXT (9 de 115)» y **Quitar filtros** lo devuelve todo.
+- 📖 **Visor del PDF firmado** — El PDF oficial de cada edicto, con las líneas del deudor o su CIF/DNI/NIE en amarillo. En una pantalla ancha ocupa la mitad derecha y los resultados siguen a la izquierda, para comparar; en el móvil, la pantalla entera.
+- 🎯 **Trazabilidad de cada dato** — Deudor, CIF/DNI/NIE, número, fecha, resolución y objeto van subrayados en la tarjeta: al pulsar uno, el visor marca en naranja dónde lo dice el PDF.
+- 🔐 **CVE de cada edicto** — El código de verificación electrónica solo figura en el PDF firmado y, pasados los 4 meses de acceso libre, es lo que permite encontrar el edicto. La aplicación lo lee y lo muestra en la tarjeta, en el visor (con botón para copiarlo) y en los informes.
+- 👥 **Cruce con su lista (opcional)** — Se pega o se importa (hoja de cálculo, CSV o texto) una lista de CIF/DNI/NIE y nombres. Los edictos que coinciden salen primero y dicen por qué: por CIF/DNI/NIE en cualquier formato, por el número si el control está equivocado, por el NIF parcial o por el nombre, sin tildes y en cualquier orden.
+- 📑 **Informes** — En PDF, Word o Markdown, con el diseño de los documentos de MencIA: la búsqueda, los suplementos consultados, los avisos y cada edicto con su referencia, su CVE, el enlace al PDF firmado y la información adicional. También Excel, JSON y «Copiar el TXT».
+- 🕘 **Historial** — Las 20 últimas búsquedas, en este navegador, para repetirlas con un clic. Los edictos que no estaban en la búsqueda anterior se marcan como **Nuevo**.
+- 📘 **Guía de uso** — La consulta diaria en tres pasos, qué datos se muestran, las descargas, el cruce y el PDF firmado, y qué es el Tablón Edictal Judicial Único. La versión larga está en [docs/MANUAL_USUARIO.md](docs/MANUAL_USUARIO.md).
+- 🌐 **Galego y castellano**.
+
+---
+
+## ⚖️ Cómo busca y extrae los datos
+
+| Regla | Dónde está |
+|---|---|
+| Un edicto es concursal cuando su título en el BOE dice «… en procedimiento concursal número …». | [`src/lib/teju.ts`](./src/lib/teju.ts) |
+| Un edicto es de Galicia si el índice del BOE lo agrupa bajo A Coruña, Lugo, Ourense o Pontevedra. Si no tiene encabezado de provincia, se mira el campo «Provincia:» del propio edicto. Una lista de ciudades gallegas, que incluye O Porriño, marca los casos dudosos como «Revisar el ámbito». | [`src/lib/teju.ts`](./src/lib/teju.ts) · [`src/lib/busqueda.ts`](./src/lib/busqueda.ts) |
+| La información adicional se extrae como en la versión anterior: el apartado INFORMACIÓN ADICIONAL, o lo que sigue a «ANUNCIA» o «HAGO SABER», o el cuerpo del edicto, con la firma final. | [`src/lib/parser.ts`](./src/lib/parser.ts) |
+| El deudor sale de «Identificación del concursado», de «concurso de D./Dña./la mercantil…» o de DESTINATARIOS, sin «Acreedores». | [`src/lib/parser.ts`](./src/lib/parser.ts) |
+| El CIF/DNI/NIE se acepta con puntos, guiones o espacios, se valida con su letra o carácter de control y se normaliza («12.345.678-Z» → «12345678Z»). Si hay varios, se elige el más cercano al nombre del deudor y se descarta el del administrador concursal. | [`src/lib/nif.ts`](./src/lib/nif.ts) · [`src/lib/parser.ts`](./src/lib/parser.ts) |
+| Si solo hay uno con el control equivocado, se da con aviso y sin corregir. | [`src/lib/parser.ts`](./src/lib/parser.ts) |
+| La resolución procesal y el objeto de la publicación edictal se copian tal cual del edicto: la aplicación no deduce qué ha pasado en el concurso. | [`src/lib/parser.ts`](./src/lib/parser.ts) |
+| Los edictos solo son libremente accesibles durante 4 meses; después se consultan con su CVE. | [Preguntas frecuentes del TEJU (BOE)](https://www.boe.es/edictos_judiciales/preguntas_frecuentes.php) |
+| «Hoy» es siempre la fecha de España, esté donde esté el servidor. | [`src/lib/boe.ts`](./src/lib/boe.ts) |
+
+Las pruebas de paridad comparan la extracción con la de la versión anterior sobre edictos reales, que se guardan fuera del control de versiones porque llevan datos personales. Las pruebas del repositorio usan edictos inventados con la misma estructura que los del BOE.
+
+El análisis de lo que publica el Tablón sobre procedimientos concursales, del que salen estas reglas y los textos de la aplicación, está en [`docs/ANALISIS_TEJU.md`](./docs/ANALISIS_TEJU.md).
+
+---
+
+## 🗓️ Fuentes de los datos y comprobación del filtro
+
+Todo sale del BOE en el momento de la búsqueda:
+
+| Qué | Dirección |
+|---|---|
+| Índice del suplemento de un día | `https://www.boe.es/boe_j/dias/AAAA/MM/DD/index.php?l=J` |
+| Último suplemento publicado | `https://www.boe.es/diario_boe/ultimo.php?l=J` |
+| Texto del edicto | `https://www.boe.es/diario_boe/txt.php?id=BOE-J-…` |
+| PDF firmado del edicto (y su CVE) | `https://www.boe.es/boe_j/dias/AAAA/MM/DD/edi.php?id=BOE-J-…` |
+
+**Comprobación del ámbito Galicia.** Se recorrieron los 104 suplementos libremente accesibles entre el 14/08 y el 12/12/2026: 32.226 edictos concursales en toda España, 1.400 de ellos de Galicia según el encabezado de provincia del BOE. La regla de la versión anterior (una lista de siete ciudades en el título) encontraba 1.399; se le escapaba un edicto de O Porriño, que el filtro nuevo incluye. Ninguno de fuera de Galicia entraba por error.
+
+> [!IMPORTANT]
+> **Si el BOE cambia su página.** Si el índice de un día ya no tiene la forma esperada, la aplicación no da el día por vacío: lo muestra como «el BOE ha cambiado su página: avise al responsable de la aplicación». Es el momento de revisar `src/lib/teju.ts` y `src/lib/parser.ts` y ejecutar `npm test`.
+
+---
+
+## 📖 El PDF firmado y el CVE
+
+El BOE no deja mostrar sus PDF dentro de otra web ni leerlos desde el navegador, así que el visor los pide a la función `api/pdf`, que los descarga del BOE y los entrega tal cual. El visor usa **pdf.js**, que se carga solo al abrirlo, y marca las líneas buscando el texto en cada página.
+
+El **CVE** (código de verificación electrónica, «BOE-J-2026-» seguido de 40 cifras y letras) no es la referencia BOE-J y no aparece en la página HTML del edicto: solo en el PDF firmado, en su margen y en sus metadatos. La función `api/cve` lo lee de esos metadatos. En búsquedas de hasta 40 edictos se lee al terminar; en las mayores, al abrir el visor o al generar un informe, para no descargar cientos de PDF.
+
+Las funciones del servidor (`api/teju`, `api/edicto`, `api/pdf` y `api/cve`):
+
+- solo aceptan una referencia con la forma `BOE-J-AAAA-NNNNNN` y una fecha de los últimos 4 meses, no posterior a hoy: no sirven para leer otra cosa;
+- no guardan nada ni registran consultas;
+- dejan que la red de Vercel guarde una copia de lo ya publicado durante una semana como mucho, para que la segunda consulta de un día sea inmediata. Lo de hoy se guarda solo unos minutos.
 
 ---
 
@@ -58,97 +118,126 @@ El filtrado por Galicia está especialmente orientado al uso interno en la **Dip
 
 ```
 monitor-boe/
-├── app_boe_monitor.py       # Aplicación principal (scraper + interfaz Streamlit)
-├── requirements.txt         # Dependencias Python para despliegue
-├── README.md                # Este archivo
-├── LICENSE                  # Licencia MIT
-├── thumbnail.png            # Imagen de portada del proyecto
-└── output/                  # Directorio generado en ejecución (informes)
-    ├── boe_concursal_report_YYYYMMDD_HHMMSS.xlsx
-    ├── boe_concursal_data_YYYYMMDD_HHMMSS.json
-    └── boe_concursal_report_YYYYMMDD_HHMMSS.txt
+├── api/                        # Funciones de Vercel (pasarela al BOE, sin datos guardados)
+│   ├── teju.ts                 # Edictos concursales de un día, con su provincia
+│   ├── edicto.ts               # Datos de un edicto
+│   ├── pdf.ts                  # PDF firmado, para el visor
+│   └── cve.ts                  # CVE del PDF firmado
+├── public/                     # Favicon, logotipo de MencIA e imagen para redes
+├── scripts/
+│   ├── generar-referencias.py  # Valores de referencia con la versión anterior y edictos de prueba
+│   └── referencia_v1.py        # Funciones de extracción de la versión anterior, sin cambios
+├── docs/
+│   ├── MANUAL_USUARIO.md       # Manual completo
+│   ├── capturas/               # Capturas del README (datos personales difuminados)
+│   └── ANALISIS_TEJU.md        # Qué publica el Tablón sobre procedimientos concursales
+└── src/
+    ├── App.tsx                 # Cabecera, bienvenida, búsqueda, resultados, descargas y pie
+    ├── components/
+    │   ├── BuscarEdictos.tsx   # Ámbito, fechas y botón de búsqueda
+    │   ├── TarjetaEdicto.tsx   # Datos, información adicional, edicto completo y trazas
+    │   ├── VisorEdicto.tsx     # PDF firmado con las líneas marcadas y el CVE
+    │   ├── ListaVigilancia.tsx · HistorialConsultas.tsx · GuiaUso.tsx
+    │   └── MenuDescargar.tsx · Segmentado.tsx · Ventana.tsx · Ayuda.tsx
+    ├── servidor/http.ts        # Lectura del BOE, validación y caché de las funciones
+    └── lib/
+        ├── boe.ts              # Fechas, direcciones del BOE y tipos
+        ├── teju.ts             # Índice del día y filtro de ámbito
+        ├── parser.ts · nif.ts · apartados.ts   # Extracción y validación de los datos del edicto
+        ├── busqueda.ts         # Búsqueda en el navegador, ocho edictos a la vez
+        ├── txt.ts · excel.ts · informe.ts      # TXT, Excel, JSON e informe
+        ├── pdfExporter.ts · docxExporter.ts · marca.ts   # Informe con el diseño de MencIA
+        ├── vigilancia.ts       # Cruce con la lista de deudores
+        ├── trazas.ts · resaltar.ts   # Marcas en el PDF y en el texto
+        ├── historial.ts · i18n.ts · version.ts
+        ├── __fixtures__/       # Edictos inventados e índices del BOE reducidos a los títulos
+        └── *.test.ts           # Pruebas
 ```
-
-> **Nota:** El directorio `output/` se crea automáticamente en el primer uso y no se incluye en el repositorio. Añádelo a tu `.gitignore`.
-
----
-
-## 🤖 Desarrollo asistido por IA (Vibe Coding)
-
-Este ecosistema ha sido desarrollado íntegramente mediante **AI-Driven Development**, orquestando modelos avanzados de lenguaje (LLMs) para la arquitectura, lógica y diseño. Las fases clave han incluido conceptualización arquitectónica, desarrollo de UI/UX premium mediante Tailwind y componentes modernos, así como un proceso iterativo de depuración de código guiado exclusivamente por IA.
-
-- 🕷️ La lógica de scraping (detección de edictos, extracción de secciones, limpieza de texto) fue diseñada y depurada de forma iterativa con Claude (Anthropic).
-- 🎨 El sistema de diseño adaptativo claro/oscuro con variables CSS y tarjetas de métricas fue conceptualizado y refinado mediante prompting avanzado.
-- 🔄 Todo el ciclo de refactorización, corrección de bugs y mejoras UX se realizó en conversación continua con el modelo, sin intervención manual en el código.
 
 ---
 
 ## 🛠️ Stack tecnológico
 
-| Tecnología | Versión | Rol |
-|---|---|---|
-| [Python](https://www.python.org/) | 3.10+ | Lenguaje base |
-| [Streamlit](https://streamlit.io/) | 1.x | Framework de interfaz web |
-| [BeautifulSoup4](https://www.crummy.com/software/BeautifulSoup/) | 4.x | Scraping y parsing HTML |
-| [lxml](https://lxml.de/) | latest | Parser HTML/XML de alto rendimiento |
-| [Requests](https://requests.readthedocs.io/) | latest | Cliente HTTP |
-| [Pandas](https://pandas.pydata.org/) | latest | Manipulación y exportación de datos |
-| [openpyxl](https://openpyxl.readthedocs.io/) | latest | Generación de archivos Excel (.xlsx) |
+| Tecnología | Uso |
+|---|---|
+| React 19 + TypeScript 5 | Interfaz |
+| Vite 6 | Desarrollo y compilación; en desarrollo sirve también las funciones de `api/` |
+| Tailwind CSS 4 | Estilos (los mismos que la Calculadora de plazos LCSP) |
+| Radix UI Dialog · lucide-react | Ventanas e iconos |
+| Funciones de Vercel · node-html-parser | Pasarela al BOE y lectura de sus páginas |
+| pdf.js | Visor del PDF firmado (se carga solo al abrirlo) |
+| jsPDF · docx · marked | Informe en PDF y Word |
+| read-excel-file · write-excel-file | Importar la lista y exportar a Excel |
+| Vitest | Pruebas del filtro, la extracción, el TXT y el cruce |
 
 ---
 
 ## ⚡ Instalación y puesta en marcha
 
-### 1. Clonar el repositorio
+### Prerrequisitos
+
+- Node.js 20 o superior
+- npm 10 o superior
+- Python 3.10 o superior con `requests` y `beautifulsoup4`, solo para regenerar los valores de referencia
+
+### Pasos
 
 ```bash
-git clone https://github.com/ariaslombardero/monitor-boe.git
-cd monitor-boe
+git clone https://github.com/ariaslombardero/Monitor-BOE.git
+cd Monitor-BOE
+npm install
+npm run dev        # http://127.0.0.1:3004 (con las funciones de api/)
 ```
 
-### 2. Crear y activar un entorno virtual (recomendado)
+Otros comandos:
 
 ```bash
-python -m venv .venv
-
-# Windows
-.venv\Scripts\activate
-
-# macOS / Linux
-source .venv/bin/activate
+npm test               # pruebas
+npm run build          # versión de producción en dist/
+npm run referencias    # valores de referencia de la versión anterior (descarga edictos reales a pruebas/, fuera del control de versiones)
 ```
 
-### 3. Instalar dependencias
+### Despliegue en Vercel
 
-```bash
-pip install -r requirements.txt
-```
-
-### 4. Ejecutar la aplicación
-
-```bash
-streamlit run app_boe_monitor.py
-```
-
-La aplicación se abrirá automáticamente en `http://localhost:8501`.
+Es una aplicación Vite con funciones en `api/`: Vercel detecta las dos cosas sin configuración adicional (`npm run build`, carpeta `dist`). `vercel.json` solo fija la región de las funciones (París, `cdg1`, la más cercana al BOE), su tiempo máximo y unas cabeceras de seguridad. No hace falta ninguna variable de entorno.
 
 ---
 
 ## 📄 Uso
 
-Este proyecto ha sido concebido para uso demostrativo, educativo y como prueba de concepto (PoC) del potencial transformador que tienen las tecnologías generativas en la creación rápida de software.
+1. **Ámbito.** Deja **Galicia** o elige **Provincia de Lugo** o **Toda España**.
+2. **Fechas.** **Último publicado** para la consulta diaria; **Desde mi última consulta** si han pasado varios días.
+3. **Buscar.** Pulsa **Buscar edictos**: los resultados aparecen según llegan.
+4. **Descargar y comprobar.** Pulsa **Descargar TXT** o elige otro formato en **Más**. Para comprobar un caso, lee la información adicional y pulsa el dato subrayado para verlo en el PDF firmado.
+
+<table>
+<tr>
+<td width="50%"><img src="./docs/capturas/guia.png" alt="Guía de uso con la consulta diaria en tres pasos" /><br/><sub><b>Guía de uso</b>: la consulta diaria en tres pasos y qué hace la aplicación.</sub></td>
+<td width="50%"><img src="./docs/capturas/visor.png" alt="Vista dividida: la tarjeta del edicto a la izquierda y su PDF firmado a la derecha, con el CIF/DNI/NIE marcado en naranja" /><br/><sub><b>Vista dividida</b>: al pulsar el CIF/DNI/NIE, el PDF firmado lo marca en naranja; el deudor, en amarillo.</sub></td>
+</tr>
+<tr>
+<td width="50%"><img src="./docs/capturas/resultados.png" alt="Resultados de once días con el viernes 04/12 elegido y un CIF/DNI/NIE con la letra de control equivocada" /><br/><sub><b>Resultados</b>: once días de Galicia con un día elegido; el TXT descarga solo esos 9 edictos.</sub></td>
+<td width="50%"><img src="./docs/capturas/descargas.png" alt="Menú Más con los informes en PDF, Word y Markdown, Excel, JSON y Copiar el TXT" /><br/><sub><b>Descargas</b>: el TXT de siempre y, en «Más», el informe en PDF, Word o Markdown, Excel y JSON.</sub></td>
+</tr>
+</table>
+
+En las capturas, los datos personales de los edictos (nombres, CIF/DNI/NIE, información adicional, texto del PDF y CVE) están difuminados.
+
+La guía de la propia aplicación y el [manual de usuario](./docs/MANUAL_USUARIO.md) lo explican con ejemplos.
 
 ---
 
 ## 🤝 Contribuciones
 
-Las contribuciones son bienvenidas. Si deseas ampliar el contenido, añadir funcionalidades, o sugerir mejoras arquitectónicas, puedes abrir un *Issue* o enviar un *Pull Request* al repositorio.
+Las contribuciones son bienvenidas. Si detectas un edicto mal leído (un deudor o un CIF/DNI/NIE que no se detecta, o un edicto gallego que no aparece), abre un *Issue* con la referencia BOE-J y la fecha del edicto, sin copiar sus datos personales, o envía un *Pull Request*.
 
 ---
 
 ## 📜 Licencia
 
-Este proyecto está bajo la Licencia **MIT**. Consulta el archivo [LICENSE](./LICENSE) incluido en el repositorio para más detalles.
+El código está bajo la Licencia **MIT**. Consulta el archivo [LICENSE](./LICENSE).
+
+El repositorio no incluye edictos reales: los de las pruebas son inventados, y los índices de prueba son páginas del BOE reducidas a los títulos de los edictos, que no llevan datos personales.
 
 ---
 
