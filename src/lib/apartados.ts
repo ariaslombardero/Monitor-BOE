@@ -35,3 +35,32 @@ export function apartados(textoCompleto: string): Apartado[] {
   }
   return res;
 }
+
+/**
+ * El edicto tiene sus apartados, pero no el de INFORMACIÓN ADICIONAL. Pasa en unos pocos: el juzgado no lo rellena o lo
+ * escribe todo en DESTINATARIOS.
+ */
+export const sinInformacionAdicional = (a: Apartado[]) => a.length > 0 && !a.some((x) => x.titulo === 'INFORMACIÓN ADICIONAL' && x.lineas.length > 0);
+
+export type CampoSituado = 'numero' | 'fecha' | 'resolucion' | 'objeto';
+
+interface DatosSituados {
+  numero_concurso: string | null;
+  fecha_auto: string | null;
+  tipoResolucion: string | null;
+  objetoPublicacion: string | null;
+}
+
+/**
+ * Qué dato detectado publica esa línea, para poder pulsarlo en su apartado. `resto` es lo que la línea dice además del
+ * dato, como el plazo en «Objeto de la publicación edictal: Notificación. Plazo: 15 días».
+ */
+export function datoDeLinea(titulo: string, linea: string, d: DatosSituados): { campo: CampoSituado; resto: string } | null {
+  if (titulo === 'PROCEDIMIENTO') return d.numero_concurso && linea === `Número: ${d.numero_concurso}` ? { campo: 'numero', resto: '' } : null;
+  if (titulo !== 'RESOLUCIÓN PROCESAL') return null;
+  if (d.fecha_auto && linea === `Fecha: ${d.fecha_auto}`) return { campo: 'fecha', resto: '' };
+  if (d.tipoResolucion && linea === d.tipoResolucion) return { campo: 'resolucion', resto: '' };
+  const objeto = `Objeto de la publicación edictal: ${d.objetoPublicacion}`;
+  if (d.objetoPublicacion && (linea === objeto || linea.startsWith(`${objeto}. `))) return { campo: 'objeto', resto: linea.slice(objeto.length + 2).trim() };
+  return null;
+}

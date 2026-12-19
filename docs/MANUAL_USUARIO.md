@@ -107,12 +107,12 @@ Los edictos van en el orden en que los publica el BOE, día a día. Si usa **Mi 
 
 De arriba abajo:
 
-- **Título**, igual que en el BOE («A CORUÑA. Edicto de 3 de diciembre de 2026 en procedimiento concursal número 9001/2026.»), con **Nuevo** si el edicto no estaba en su búsqueda anterior, y debajo el órgano judicial.
-- **Resolución procesal y objeto de la publicación edictal**, tal como figuran en el edicto (por ejemplo, «Auto» y «Notificación»); la provincia; la **fecha del BOE**, la **referencia** (BOE-J-…) y el **CVE**, cuando ya se ha leído.
-- **Deudor, CIF/DNI/NIE, Nº concurso y Fecha auto**, los mismos datos del informe de siempre. Si la resolución no es un auto, la fecha dice cuál es («Fecha providencia»). Cada dato es un botón con dos partes: la **lupa** lo busca en el PDF firmado (apartado 5) y el **icono gris** lo copia. Si el concurso es de varias personas o empresas, aparecen todas, cada una con su CIF/DNI/NIE.
-- **Información adicional**, siempre visible: es con lo que se comprueba el caso. Si es larga, **Seguir leyendo** la muestra entera. Para leerla mejor, la aplicación separa los puntos numerados, los importes y los párrafos, sin cambiar las palabras del juzgado. El CIF/DNI/NIE y el texto buscado van resaltados; los deudores, los importes y los plazos en días, en negrita; las direcciones web se pueden pulsar.
-- **El resto del edicto**, al lado de la información adicional: órgano judicial, procedimiento, resolución procesal y, si los hay, destinatarios.
-- **Botones**: **Ver PDF firmado** (apartado 5), **Copiar** y **Ver en el BOE**; en una pantalla estrecha, también **Ver el edicto completo**.
+- **Título**, igual que en el BOE («A CORUÑA. Edicto de 3 de diciembre de 2026 en procedimiento concursal número 9001/2026.»), con **Nuevo** si el edicto no estaba en su búsqueda anterior.
+- La provincia, la **fecha del BOE**, la **referencia** (BOE-J-…) y el **CVE**, cuando ya se ha leído.
+- **Deudor y CIF/DNI/NIE**. Cada dato es un botón con dos partes: la **lupa** lo busca en el PDF firmado (apartado 5) y el **icono gris** lo copia. Si el concurso es de varias personas o empresas, aparecen todas, cada una con su CIF/DNI/NIE.
+- **El edicto, en el mismo orden que el PDF firmado**: órgano judicial, procedimiento, resolución procesal y, si los hay, destinatarios. El número y la fecha, que también se copian, y la resolución y el objeto de la publicación edictal (por ejemplo, «Auto» y «Notificación») se pulsan en su apartado para verlos en el PDF.
+- **Información adicional**, siempre visible cuando el edicto la trae: es con lo que se comprueba el caso. Si es larga, **Seguir leyendo** la muestra entera. Para leerla mejor, la aplicación separa los puntos numerados, los importes y los párrafos, sin cambiar las palabras del juzgado. El CIF/DNI/NIE y el texto buscado van resaltados; los deudores, los importes y los plazos en días, en negrita; las direcciones web se pueden pulsar. Unos pocos edictos no traen este apartado: la tarjeta muestra entonces el edicto completo y una nota que lo indica. Léalo entero, sobre todo DESTINATARIOS, porque algún juzgado escribe ahí la resolución.
+- **Botones**: **Ver PDF firmado** (apartado 5), **Copiar** y **Ver en el BOE**.
 
 ### Cómo se obtienen el deudor y el CIF/DNI/NIE
 
@@ -127,7 +127,7 @@ El BOE no los publica en campos separados: la aplicación los busca en el texto 
 
 ### El resto del edicto
 
-La tarjeta muestra el edicto entero, sin cambiar sus palabras. En una pantalla ancha, ÓRGANO JUDICIAL, PROCEDIMIENTO y RESOLUCIÓN PROCESAL están a la derecha de la información adicional, y DESTINATARIOS, si los hay, debajo de ella. En el móvil o en una ventana estrecha se abren con **Ver el edicto completo**.
+La tarjeta muestra el edicto entero, sin cambiar sus palabras. Va en el orden en que lo publica el BOE, para compararlo con el PDF firmado: ÓRGANO JUDICIAL, PROCEDIMIENTO, RESOLUCIÓN PROCESAL, DESTINATARIOS, si los hay, e INFORMACIÓN ADICIONAL. En el móvil, los primeros apartados se abren con **Ver el edicto completo** y, mientras están cerrados, el número, la fecha, la resolución y el objeto se ven en la cabecera.
 
 ### Copiar
 
