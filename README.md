@@ -14,6 +14,10 @@
 
 <br/>
 
+### [🚀 Abrir la aplicación](https://monitorboe.vercel.app)
+
+<br/>
+
 <img src="./docs/capturas/inicio.png" alt="Monitor de edictos concursales del BOE al iniciarse: el ámbito, las fechas y el botón Buscar edictos" width="100%" />
 
 <br/>
@@ -47,12 +51,14 @@ El **Monitor de edictos concursales del BOE** es una aplicación web que busca e
 - 📅 **Cuatro formas de elegir las fechas** — **Último publicado** (por defecto), **Un día**, **Desde – hasta** (hasta un mes) y **Desde mi última consulta**, que cubre los días que faltan, fines de semana incluidos. Las fechas de más de 4 meses se avisan antes de buscar.
 - ⚡ **Resultados según llegan** — Los edictos se leen ocho a la vez y cada tarjeta se rellena cuando llega, con la barra «Leídos 21 de 115» y el botón **Cancelar**. Un día de Galicia tarda alrededor de un segundo; once días (115 edictos), unos 8 segundos.
 - 📝 **El TXT de siempre, con mejores datos** — Mismo nombre de archivo, misma cabecera y el mismo bloque «DOCUMENTO 001» por edicto, con la información adicional completa. Lo que no se detecta sigue diciendo «(ver texto completo del edicto)».
-- 🔎 **Deudor y CIF/DNI/NIE validados** — El deudor se busca en «Identificación del concursado», en frases como «concurso de D./Dña./la mercantil…» y en DESTINATARIOS. El CIF/DNI/NIE solo se da si su letra o carácter de control es correcto, y se descarta el del administrador concursal. En una muestra de edictos reales aciertan en más del 95 % de los casos.
+- 🔎 **Deudor y CIF/DNI/NIE validados** — El deudor se busca en «Identificación del concursado», en frases como «concurso de D./Dña./la mercantil…» y en DESTINATARIOS. El CIF/DNI/NIE solo se da si su letra o carácter de control es correcto, y se descarta el del administrador concursal. Si el concurso es de varias personas o empresas, salen todas, cada una con el suyo. En una muestra de edictos reales aciertan en más del 95 % de los casos.
 - ⚠️ **Control equivocado, avisado** — Si el edicto publica un CIF/DNI/NIE cuya letra no corresponde al número, se muestra en ámbar con el aviso «La letra no corresponde al número: compruébelo en el PDF». No se corrige, porque el error puede estar en la letra o en el número. Los DNI con cifras tapadas («12XXXX78Z») se muestran como «parcial».
-- 📄 **La información adicional, a la vista** — En cada tarjeta, con el CIF/DNI/NIE resaltado y «Seguir leyendo» si es larga. **Ver el edicto completo** despliega los demás apartados tal como los publica el BOE: órgano judicial, procedimiento, resolución procesal y destinatarios.
+- 📚 **Resultados por páginas** — De 20 en 20, con los números al final de la lista y salto a cualquier página desde la barra de arriba. Las descargas y los filtros abarcan todas. **Nueva búsqueda** vacía la pantalla para empezar otra.
+- 📄 **La información adicional, a la vista** — En cada tarjeta, con sus puntos numerados, importes y párrafos separados sin cambiar las palabras del edicto, el CIF/DNI/NIE resaltado y «Seguir leyendo» si es larga. A su lado, el resto del edicto tal como lo publica el BOE: órgano judicial, procedimiento, resolución procesal y destinatarios. En una pantalla estrecha se abre con **Ver el edicto completo**.
 - 🗓️ **Días y filtros** — En una búsqueda de varios días, cada día es un botón con sus edictos («vie. 04/12 · 9 edictos»). Con el buscador de resultados y **Solo coincidencias** se filtra la lista. Las descargas recogen lo que se ve: el botón dice «Descargar TXT (9 de 115)» y **Quitar filtros** lo devuelve todo.
-- 📖 **Visor del PDF firmado** — El PDF oficial de cada edicto, con las líneas del deudor o su CIF/DNI/NIE en amarillo. En una pantalla ancha ocupa la mitad derecha y los resultados siguen a la izquierda, para comparar; en el móvil, la pantalla entera.
-- 🎯 **Trazabilidad de cada dato** — Deudor, CIF/DNI/NIE, número, fecha, resolución y objeto van subrayados en la tarjeta: al pulsar uno, el visor marca en naranja dónde lo dice el PDF.
+- 📖 **Visor del PDF firmado** — El PDF oficial de cada edicto, con las líneas de los deudores o sus CIF/DNI/NIE en amarillo. En una pantalla ancha ocupa la mitad derecha y los resultados siguen a la izquierda, para comparar; en el móvil, la pantalla entera.
+- 🎯 **Trazabilidad de cada dato** — Deudor, CIF/DNI/NIE, número, fecha, resolución y objeto llevan una lupa en la tarjeta: al pulsar uno, el visor marca en naranja dónde lo dice el PDF.
+- 📋 **Copiar un dato** — Junto al deudor, el CIF/DNI/NIE, el número y la fecha, un icono copia solo ese dato, listo para pegarlo en otra aplicación.
 - 🔐 **CVE de cada edicto** — El código de verificación electrónica solo figura en el PDF firmado y, pasados los 4 meses de acceso libre, es lo que permite encontrar el edicto. La aplicación lo lee y lo muestra en la tarjeta, en el visor (con botón para copiarlo) y en los informes.
 - 👥 **Cruce con su lista (opcional)** — Se pega o se importa (hoja de cálculo, CSV o texto) una lista de CIF/DNI/NIE y nombres. Los edictos que coinciden salen primero y dicen por qué: por CIF/DNI/NIE en cualquier formato, por el número si el control está equivocado, por el NIF parcial o por el nombre, sin tildes y en cualquier orden.
 - 📑 **Informes** — En PDF, Word o Markdown, con el diseño de los documentos de MencIA: la búsqueda, los suplementos consultados, los avisos y cada edicto con su referencia, su CVE, el enlace al PDF firmado y la información adicional. También Excel, JSON y «Copiar el TXT».
@@ -69,8 +75,8 @@ El **Monitor de edictos concursales del BOE** es una aplicación web que busca e
 | Un edicto es concursal cuando su título en el BOE dice «… en procedimiento concursal número …». | [`src/lib/teju.ts`](./src/lib/teju.ts) |
 | Un edicto es de Galicia si el índice del BOE lo agrupa bajo A Coruña, Lugo, Ourense o Pontevedra. Si no tiene encabezado de provincia, se mira el campo «Provincia:» del propio edicto. Una lista de ciudades gallegas, que incluye O Porriño, marca los casos dudosos como «Revisar el ámbito». | [`src/lib/teju.ts`](./src/lib/teju.ts) · [`src/lib/busqueda.ts`](./src/lib/busqueda.ts) |
 | La información adicional se extrae como en la versión anterior: el apartado INFORMACIÓN ADICIONAL, o lo que sigue a «ANUNCIA» o «HAGO SABER», o el cuerpo del edicto, con la firma final. | [`src/lib/parser.ts`](./src/lib/parser.ts) |
-| El deudor sale de «Identificación del concursado», de «concurso de D./Dña./la mercantil…» o de DESTINATARIOS, sin «Acreedores». | [`src/lib/parser.ts`](./src/lib/parser.ts) |
-| El CIF/DNI/NIE se acepta con puntos, guiones o espacios, se valida con su letra o carácter de control y se normaliza («12.345.678-Z» → «12345678Z»). Si hay varios, se elige el más cercano al nombre del deudor y se descarta el del administrador concursal. | [`src/lib/nif.ts`](./src/lib/nif.ts) · [`src/lib/parser.ts`](./src/lib/parser.ts) |
+| El deudor sale de «Identificación del concursado», de «concurso de D./Dña./la mercantil…» o de DESTINATARIOS, sin «Acreedores». Si hay varios, se recogen todos y en el TXT y el Excel van en el mismo campo, separados por «; ». | [`src/lib/parser.ts`](./src/lib/parser.ts) |
+| El CIF/DNI/NIE se acepta con puntos, guiones o espacios, se valida con su letra o carácter de control y se normaliza («12.345.678-Z» → «12345678Z»). A cada deudor se le asigna el que el edicto da con su nombre y se descarta el del administrador concursal. | [`src/lib/nif.ts`](./src/lib/nif.ts) · [`src/lib/parser.ts`](./src/lib/parser.ts) |
 | Si solo hay uno con el control equivocado, se da con aviso y sin corregir. | [`src/lib/parser.ts`](./src/lib/parser.ts) |
 | La resolución procesal y el objeto de la publicación edictal se copian tal cual del edicto: la aplicación no deduce qué ha pasado en el concurso. | [`src/lib/parser.ts`](./src/lib/parser.ts) |
 | Los edictos solo son libremente accesibles durante 4 meses; después se consultan con su CVE. | [Preguntas frecuentes del TEJU (BOE)](https://www.boe.es/edictos_judiciales/preguntas_frecuentes.php) |
@@ -89,11 +95,12 @@ Todo sale del BOE en el momento de la búsqueda:
 | Qué | Dirección |
 |---|---|
 | Índice del suplemento de un día | `https://www.boe.es/boe_j/dias/AAAA/MM/DD/index.php?l=J` |
+| El mismo, si ese día hubo también un BOE extraordinario | `https://www.boe.es/boe_j/dias/AAAA/MM/DD/index.php?d=NÚMERO&l=J` |
 | Último suplemento publicado | `https://www.boe.es/diario_boe/ultimo.php?l=J` |
 | Texto del edicto | `https://www.boe.es/diario_boe/txt.php?id=BOE-J-…` |
 | PDF firmado del edicto (y su CVE) | `https://www.boe.es/boe_j/dias/AAAA/MM/DD/edi.php?id=BOE-J-…` |
 
-**Comprobación del ámbito Galicia.** Se recorrieron los 104 suplementos libremente accesibles entre el 14/08 y el 12/12/2026: 32.226 edictos concursales en toda España, 1.400 de ellos de Galicia según el encabezado de provincia del BOE. La regla de la versión anterior (una lista de siete ciudades en el título) encontraba 1.399; se le escapaba un edicto de O Porriño, que el filtro nuevo incluye. Ninguno de fuera de Galicia entraba por error.
+**Comprobación del ámbito Galicia.** Se recorrieron los 106 suplementos libremente accesibles entre el 19/08 y el 19/12/2026, incluidos los de 6 días con BOE extraordinario: 36.724 edictos concursales en toda España, 1.604 de ellos de Galicia según el encabezado de provincia del BOE. La regla de la versión anterior (una lista de siete ciudades en el título) encontraba 1.602; se le escapaban uno de O Porriño y otro de Noia, que el filtro nuevo incluye. Ninguno de fuera de Galicia entraba por error.
 
 > [!IMPORTANT]
 > **Si el BOE cambia su página.** Si el índice de un día ya no tiene la forma esperada, la aplicación no da el día por vacío: lo muestra como «el BOE ha cambiado su página: avise al responsable de la aplicación». Es el momento de revisar `src/lib/teju.ts` y `src/lib/parser.ts` y ejecutar `npm test`.
@@ -135,20 +142,22 @@ monitor-boe/
     ├── App.tsx                 # Cabecera, bienvenida, búsqueda, resultados, descargas y pie
     ├── components/
     │   ├── BuscarEdictos.tsx   # Ámbito, fechas y botón de búsqueda
-    │   ├── TarjetaEdicto.tsx   # Datos, información adicional, edicto completo y trazas
+    │   ├── TarjetaEdicto.tsx   # Datos (ver en el PDF y copiar), información adicional y resto del edicto
     │   ├── VisorEdicto.tsx     # PDF firmado con las líneas marcadas y el CVE
     │   ├── ListaVigilancia.tsx · HistorialConsultas.tsx · GuiaUso.tsx
-    │   └── MenuDescargar.tsx · Segmentado.tsx · Ventana.tsx · Ayuda.tsx
+    │   └── MenuDescargar.tsx · Paginacion.tsx · Segmentado.tsx · Ventana.tsx · Ayuda.tsx
     ├── servidor/http.ts        # Lectura del BOE, validación y caché de las funciones
     └── lib/
         ├── boe.ts              # Fechas, direcciones del BOE y tipos
         ├── teju.ts             # Índice del día y filtro de ámbito
-        ├── parser.ts · nif.ts · apartados.ts   # Extracción y validación de los datos del edicto
+        ├── parser.ts · deudores.ts · nif.ts · apartados.ts   # Extracción y validación de los datos del edicto
         ├── busqueda.ts         # Búsqueda en el navegador, ocho edictos a la vez
         ├── txt.ts · excel.ts · informe.ts      # TXT, Excel, JSON e informe
         ├── pdfExporter.ts · docxExporter.ts · marca.ts   # Informe con el diseño de MencIA
         ├── vigilancia.ts       # Cruce con la lista de deudores
         ├── trazas.ts · resaltar.ts   # Marcas en el PDF y en el texto
+        ├── ordenar.ts          # Puntos, importes y párrafos de la información adicional
+        ├── paginar.ts          # Reparto de los resultados en páginas
         ├── historial.ts · i18n.ts · version.ts
         ├── __fixtures__/       # Edictos inventados e índices del BOE reducidos a los títulos
         └── *.test.ts           # Pruebas
@@ -208,7 +217,7 @@ Es una aplicación Vite con funciones en `api/`: Vercel detecta las dos cosas si
 1. **Ámbito.** Deja **Galicia** o elige **Provincia de Lugo** o **Toda España**.
 2. **Fechas.** **Último publicado** para la consulta diaria; **Desde mi última consulta** si han pasado varios días.
 3. **Buscar.** Pulsa **Buscar edictos**: los resultados aparecen según llegan.
-4. **Descargar y comprobar.** Pulsa **Descargar TXT** o elige otro formato en **Más**. Para comprobar un caso, lee la información adicional y pulsa el dato subrayado para verlo en el PDF firmado.
+4. **Descargar y comprobar.** Pulsa **Descargar TXT** o elige otro formato en **Más**. Para comprobar un caso, lee la información adicional y pulsa el dato con la lupa para verlo en el PDF firmado.
 
 <table>
 <tr>

@@ -43,6 +43,12 @@ describe('TXT', () => {
     expect(txt).toContain('📋 Cif dni nie: 12XXXX78Z (parcial)');
   });
 
+  it('con varios deudores los pone en el mismo campo, y los números en el mismo orden', () => {
+    const deudores = [{ nombre: 'XOAN FICTICIO', nif: null, control: null }, { nombre: 'ANA PROBA', nif: '00000000T', control: 'valido' as const }];
+    const txt = generarTxt([{ indice: { titulo: 'T', urlHtml: 'U' }, detalle: { deudores, deudor: 'XOAN FICTICIO', nif: null, nifNoValido: null, nifParcial: null, numero_concurso: null, fecha_auto: null, informacion_adicional: 'X' } }], { extraccion: EXTRACCION, desde: null, hasta: null, ms: 0 });
+    expect(txt).toContain('📋 Deudor: XOAN FICTICIO; ANA PROBA\n📋 Cif dni nie: —; 00000000T\n');
+  });
+
   it('avisa del CIF/DNI/NIE publicado con el control equivocado', () => {
     const fila = (nifNoValido: string) => ({ indice: { titulo: 'T', urlHtml: 'U' }, detalle: { deudor: null, nif: null, nifNoValido, nifParcial: null, numero_concurso: null, fecha_auto: null, informacion_adicional: 'X' } });
     const txt = generarTxt([fila('11111111X'), fila('B36000025')], { extraccion: EXTRACCION, desde: null, hasta: null, ms: 0 });

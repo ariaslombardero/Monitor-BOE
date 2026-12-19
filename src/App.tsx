@@ -1,21 +1,24 @@
 // Monitor BOE · Edictos concursales · Diputación de Lugo · MencIA.
 // Misma estructura visual que la Calculadora LCSP: cabecera fija con logotipo, guía, historial e idioma; tarjeta de
 // bienvenida; tarjeta «Qué buscar» y, debajo, los resultados según llegan, con la barra de descarga fija arriba.
-import { AlertTriangle, CheckCircle2, FileDown, HelpCircle, History, Inbox, Loader2, Search, UserCheck } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, FileDown, HelpCircle, History, Inbox, Info, Loader2, RotateCcw, Search, UserCheck } from 'lucide-react';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { BuscarEdictos } from './components/BuscarEdictos';
 import { GuiaUso } from './components/GuiaUso';
 import { HistorialConsultas } from './components/HistorialConsultas';
 import { ListaVigilancia } from './components/ListaVigilancia';
 import { MenuDescargar } from './components/MenuDescargar';
+import { Paginacion } from './components/Paginacion';
 import { claseCampo } from './components/Segmentado';
-import { TarjetaEdicto, type Resultado } from './components/TarjetaEdicto';
+import { LeyendaDatos, TarjetaEdicto, type Resultado } from './components/TarjetaEdicto';
 import { VisorEdicto } from './components/VisorEdicto';
 import { fechaEs, hoy, type DetalleEdicto, type EdictoIndice, type Fecha, type IndiceDia } from './lib/boe';
+import { deudoresDe } from './lib/deudores';
 import { buscar, type PeticionBusqueda } from './lib/busqueda';
 import { excelBlob, jsonTexto } from './lib/excel';
 import { anotarVistos, borrarHistorial, cargarHistorial, cargarPreferencias, cargarVistos, guardarEnHistorial, guardarPreferencias, peticionDe, type EntradaHistorial } from './lib/historial';
 import { textos, type Idioma } from './lib/i18n';
+import { paginar, POR_PAGINA } from './lib/paginar';
 import { coincideFiltro } from './lib/resaltar';
 import { informeMarkdown, informeMarkdownDescarga, tituloInforme, type DatosInforme } from './lib/informe';
 import { generarTxt, nombreTxt } from './lib/txt';
@@ -33,6 +36,8 @@ interface Fila {
 interface Busqueda {
   peticion: PeticionBusqueda;
   dias: Fecha[];
+  /** El último suplemento no tenía edictos del ámbito y se ha ido hacia atrás hasta encontrarlos. */
+  retrocedido: boolean;
   indices: Record<Fecha, IndiceDia>;
   filas: Record<string, Fila>;
   orden: string[];
@@ -76,11 +81,35 @@ export default function App() {
   /** Edicto abierto en el visor y dato pulsado en su tarjeta. */
   const [visorId, setVisorId] = useState<string | null>(null);
   const [objetivo, setObjetivo] = useState<Objetivo | null>(null);
+  /** Al abrir o cerrar el visor, las fichas cambian de ancho y de alto: se guarda dónde estaba la que se miraba. */
+  const ancla = useRef<{ el: HTMLElement; y: number } | null>(null);
+  const barra = useRef<HTMLDivElement>(null);
+  /** Con el PDF al lado, la mitad izquierda se desplaza sola, con su propia barra; si no, se desplaza la ventana. */
+  const panel = useRef<HTMLDivElement>(null);
+  const desplazable = () => (panel.current && getComputedStyle(panel.current).overflowY === 'auto' ? panel.current : window);
+  const [pagina, setPagina] = useState(1);
+  const tarjetas = useRef<HTMLDivElement>(null);
+  /** Se ha cambiado de página: hay que volver al principio de la lista. */
+  const alPrincipio = useRef(false);
+  const recordarPosicion = useCallback((id: string | null) => {
+    const fichas = [...document.querySelectorAll<HTMLElement>('[data-edicto]')];
+    const seVe = (f: HTMLElement) => f.getBoundingClientRect().bottom > 200 && f.getBoundingClientRect().top < window.innerHeight;
+    const ficha = fichas.find((f) => f.dataset.edicto === id && seVe(f)) ?? fichas.find(seVe);
+    if (!ficha) return;
+    // Mejor el botón pulsado que la ficha entera: así no se mueve bajo el ratón
+    const foco = document.activeElement;
+    const el = foco instanceof HTMLElement && ficha.contains(foco) && foco.getBoundingClientRect().bottom > 0 && foco.getBoundingClientRect().top < window.innerHeight ? foco : ficha;
+    ancla.current = { el, y: el.getBoundingClientRect().top };
+  }, []);
   const abrirVisor = useCallback((r: Resultado, o: Objetivo | null = null) => {
+    recordarPosicion(r.indice.id);
     setVisorId(r.indice.id);
     setObjetivo(o);
-  }, []);
-  const cerrarVisor = useCallback(() => setVisorId(null), []);
+  }, [recordarPosicion]);
+  const cerrarVisor = useCallback(() => {
+    recordarPosicion(visorId);
+    setVisorId(null);
+  }, [recordarPosicion, visorId]);
   /** CVE de cada edicto, cuando ya se conoce (del visor o de /api/cve). */
   const [cves, setCves] = useState<Record<string, string>>({});
   const anotarCve = useCallback((id: string, cve: string) => setCves((c) => (c[id] === cve ? c : { ...c, [id]: cve })), []);
@@ -134,6 +163,42 @@ export default function App() {
   resultadosRef.current = resultados;
   const numCoincidencias = resultados.filter((r) => r.coincidencias.length).length;
   const visor = visorId ? (resultados.find((r) => r.indice.id === visorId) ?? null) : null;
+  const visorAbierto = !!visor;
+  /** Alto que tapan la cabecera y la barra de resultados, si están fijas. */
+  const altoFijo = () => (cabecera.current?.offsetHeight ?? 0) + (barra.current && getComputedStyle(barra.current).position === 'sticky' ? barra.current.offsetHeight : 0);
+  useLayoutEffect(() => {
+    if (alPrincipio.current && tarjetas.current) {
+      alPrincipio.current = false;
+      ancla.current = null;
+      desplazable().scrollBy({ top: tarjetas.current.getBoundingClientRect().top - altoFijo() - 8, behavior: 'instant' });
+      // El teclado y los lectores de pantalla siguen desde el primer edicto, no desde el final de la lista
+      if (tarjetas.current.contains(document.activeElement)) tarjetas.current.focus({ preventScroll: true });
+      return;
+    }
+    const a = ancla.current;
+    ancla.current = null;
+    if (!a?.el.isConnected) return;
+    const colocar = () => {
+      const y = a.el.getBoundingClientRect().top;
+      // Si lo que se pulsó era un dato, que quede entero entre la barra fija, que al estrecharse ocupa más, y el borde de abajo
+      const fija = altoFijo() + 32;
+      const destino = a.el.tagName === 'ARTICLE' ? a.y : Math.max(fija, Math.min(a.y, window.innerHeight - a.el.offsetHeight - 24));
+      if (Math.abs(y - destino) >= 1) desplazable().scrollBy({ top: y - destino, behavior: 'instant' });
+    };
+    colocar();
+    // Al cambiar de ancho, las fichas de encima vuelven a medir cuánto texto cabe y cambian de alto: se recoloca
+    let quedan = 6;
+    let cuadro = requestAnimationFrame(function otra() {
+      colocar();
+      if (--quedan) cuadro = requestAnimationFrame(otra);
+    });
+    const parar = () => cancelAnimationFrame(cuadro);
+    for (const t of ['wheel', 'touchstart', 'keydown', 'pointerdown']) window.addEventListener(t, parar, { once: true, passive: true });
+    return () => {
+      parar();
+      for (const t of ['wheel', 'touchstart', 'keydown', 'pointerdown']) window.removeEventListener(t, parar);
+    };
+  }, [visorAbierto, pagina]);
   const etiquetaCampo = (campo: CampoTraza): string =>
     ({ deudor: T.deudor, nif: T.nif, numero: T.numero, fecha: T.fechaDe(visor?.detalle?.tipoResolucion ?? null), resolucion: T.resolucion, objeto: T.objeto })[campo];
   const visibles = useMemo(() => {
@@ -141,12 +206,21 @@ export default function App() {
       (r) =>
         (!soloCoincidencias || r.coincidencias.length > 0) &&
         (!dia || r.indice.fecha === dia) &&
-        coincideFiltro([r.indice.titulo, r.indice.id, r.detalle?.deudor, r.detalle?.nif, r.detalle?.informacion_adicional, r.detalle?.destinatarios], filtro),
+        coincideFiltro([r.indice.titulo, r.indice.id, ...(r.detalle ? deudoresDe(r.detalle).flatMap((x) => [x.nombre, x.nif]) : []), r.detalle?.informacion_adicional, r.detalle?.destinatarios], filtro),
     );
     // Las coincidencias con la lista, primero
     return [...v.filter((r) => r.coincidencias.length), ...v.filter((r) => !r.coincidencias.length)];
   }, [resultados, soloCoincidencias, filtro, dia]);
   const hayFiltro = visibles.length !== resultados.length;
+  const pag = paginar(visibles.length, pagina);
+  const enPagina = visibles.slice((pag.actual - 1) * POR_PAGINA, pag.actual * POR_PAGINA);
+  useEffect(() => setPagina(1), [filtro, soloCoincidencias, dia]);
+  const irAPagina = (n: number) => {
+    alPrincipio.current = true;
+    setPagina(n);
+    // El PDF abierto es de una ficha que deja de verse: se cierra para no leerlo junto a las de otros deudores
+    setVisorId(null);
+  };
   const quitarFiltros = () => {
     setFiltro('');
     setSoloCoincidencias(false);
@@ -160,13 +234,14 @@ export default function App() {
       control.current = c;
       const vistos = cargarVistos();
       const hayVistos = Object.keys(vistos).length > 0;
-      const inicial: Busqueda = { peticion: p, dias: [], indices: {}, filas: {}, orden: [], inicio: performance.now(), fin: null, extraccion: null, cancelada: false };
+      const inicial: Busqueda = { peticion: p, dias: [], retrocedido: false, indices: {}, filas: {}, orden: [], inicio: performance.now(), fin: null, extraccion: null, cancelada: false };
       setBusqueda(inicial);
       setBuscando(true);
       setError(null);
       setFiltro('');
       setSoloCoincidencias(false);
       setDia(null);
+      setPagina(1);
       setVisorId(null);
       setCves({});
       // Los índices llegan en cualquier orden: el orden final es el de los días y, dentro de cada día, el del BOE
@@ -192,9 +267,9 @@ export default function App() {
       buscar(
         p,
         {
-          onDias: (d) => {
+          onDias: (d, retrocedido) => {
             dias = d;
-            setBusqueda((b) => (b && b.inicio === inicial.inicio ? { ...b, dias: d } : b));
+            setBusqueda((b) => (b && b.inicio === inicial.inicio ? { ...b, dias: d, retrocedido } : b));
           },
           onIndice: (dia, delAmbito) => {
             porDia[dia.fecha] = delAmbito.map((e) => e.id);
@@ -254,6 +329,22 @@ export default function App() {
   );
 
   const cancelar = () => control.current?.abort();
+  /** Vacía la pantalla y vuelve arriba, con «Último publicado» y el mismo ámbito. La anterior queda en el Historial. */
+  const nuevaBusqueda = () => {
+    const c = control.current;
+    control.current = null;
+    c?.abort();
+    setBuscando(false);
+    setBusqueda(null);
+    setError(null);
+    quitarFiltros();
+    setPagina(1);
+    setVisorId(null);
+    setCves({});
+    setPeticion((p) => ({ ambito: p.ambito, modo: 'ultimo' }));
+    window.scrollTo({ top: 0, behavior: 'instant' });
+    document.getElementById('que-buscar')?.focus({ preventScroll: true });
+  };
 
   // CVE: si la búsqueda tiene pocos edictos (lo normal en Galicia o Lugo) se lee al terminar; si no, solo al abrir el
   // visor o al exportar, para no descargar cientos de PDF
@@ -338,11 +429,16 @@ export default function App() {
   const diasLeidos = busqueda ? busqueda.dias.map((d) => busqueda.indices[d]).filter(Boolean) : [];
   const todosSinSuplemento = diasLeidos.length > 0 && diasLeidos.every((d) => d.estado !== 'ok');
 
+  /** Día con edictos que se muestra en lugar del último suplemento, que no los tenía. */
+  const fechaCompleta = (f: Fecha) => `${diaSemana(f, idioma)} ${fechaEs(f)}`;
+  const ultimoDia = diasLeidos[diasLeidos.length - 1]?.fecha;
+  const diaMostrado = busqueda?.retrocedido ? resultados.reduce<Fecha | null>((m, r) => (!m || r.indice.fecha > m ? r.indice.fecha : m), null) : null;
+
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900">
       {/* Con el visor abierto, la app ocupa la mitad izquierda: todo se adapta al ancho que le queda (consultas de
           contenedor), no al de la ventana */}
-      <div className={cn('@container', visor && 'lg:mr-[50vw]')}>
+      <div ref={panel} className={cn('@container relative', visor && 'lg:w-[50vw] lg:h-screen lg:overflow-y-auto')}>
       {/* Cabecera */}
       <header ref={cabecera} className="bg-white border-b border-slate-200 sticky top-0 z-30">
         <div className="max-w-7xl mx-auto px-4 @min-[40rem]:px-6 @min-[64rem]:px-8 py-3 @min-[64rem]:h-20 flex flex-col @min-[64rem]:flex-row items-center justify-between gap-3 @min-[64rem]:gap-6">
@@ -428,7 +524,7 @@ export default function App() {
             ) : (
               <>
                 {/* Resumen y barra de descarga, fijos bajo la cabecera */}
-                <div className="@min-[40rem]:sticky z-20 @min-[40rem]:pt-2 pb-3 @min-[40rem]:bg-slate-50/95 @min-[40rem]:backdrop-blur" style={{ top: altoCabecera }}>
+                <div ref={barra} className="@min-[40rem]:sticky z-20 @min-[40rem]:pt-2 pb-3 @min-[40rem]:bg-slate-50/95 @min-[40rem]:backdrop-blur" style={{ top: altoCabecera }}>
                   <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-3 @min-[40rem]:p-4 space-y-3">
                     <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
                       <div className="flex-1 min-w-[14rem]">
@@ -441,6 +537,12 @@ export default function App() {
                               : T.buscando}
                           {segundos && <span className="ml-2 text-sm font-normal text-slate-500 whitespace-nowrap">{T.tiempo(segundos)}</span>}
                         </p>
+                        {diaMostrado && diaMostrado !== ultimoDia && (
+                          <p className="mt-1.5 flex items-start gap-1.5 text-xs text-slate-700 bg-slate-100 border border-slate-200 rounded-md px-2 py-1.5">
+                            <Info className="w-3.5 h-3.5 shrink-0 mt-px" aria-hidden />
+                            {T.retrocedidoAviso(fechaCompleta(ultimoDia), T.ambitos[busqueda.peticion.ambito], fechaCompleta(diaMostrado))}
+                          </p>
+                        )}
                         {busqueda.cancelada && leidos < resultados.length && (
                           <p className="mt-1.5 flex items-start gap-1.5 text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-md px-2 py-1.5" role="alert">
                             <AlertTriangle className="w-3.5 h-3.5 shrink-0 mt-px" />
@@ -468,7 +570,18 @@ export default function App() {
                           </p>
                         )}
                       </div>
-                      <div className="flex items-center gap-2">
+                      <div className="flex flex-wrap items-center gap-2">
+                        {!buscando && (
+                          <button
+                            type="button"
+                            onClick={nuevaBusqueda}
+                            title={busqueda.cancelada ? T.nuevaBusquedaAyudaCancelada : T.nuevaBusquedaAyuda}
+                            className="flex items-center gap-2 px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm font-semibold text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer whitespace-nowrap"
+                          >
+                            <RotateCcw className="w-4 h-4" aria-hidden />
+                            {T.nuevaBusqueda}
+                          </button>
+                        )}
                         <button
                           type="button"
                           onClick={() => descargar(txt(), nombreTxt(busqueda.extraccion ?? new Date()))}
@@ -606,14 +719,25 @@ export default function App() {
                             </button>
                           </span>
                         )}
+                        <Paginacion actual={pag.actual} paginas={pag.paginas} onIr={irAPagina} idioma={idioma} />
                       </div>
                     )}
                   </div>
                 </div>
 
                 {/* Tarjetas */}
-                <div className="space-y-3 mt-1">
-                  {visibles.map((r) => (
+                <div ref={tarjetas} tabIndex={-1} className="space-y-5 mt-1 outline-none">
+                  {enPagina.some((r) => r.detalle) && (
+                    <div className="mb-3 flex flex-wrap items-center justify-between gap-x-5 gap-y-1">
+                      <LeyendaDatos idioma={idioma} />
+                      {pag.paginas > 1 && (
+                        <p className="text-xs text-slate-600 tabular-nums">
+                          <span className="font-semibold text-slate-800">{T.rangoEdictos(pag.desde, pag.hasta, visibles.length)}</span> · {T.descargaTodas}
+                        </p>
+                      )}
+                    </div>
+                  )}
+                  {enPagina.map((r) => (
                     <TarjetaEdicto
                       key={r.indice.id}
                       r={r}
@@ -625,6 +749,11 @@ export default function App() {
                       cve={cves[r.indice.id] ?? null}
                     />
                   ))}
+                  {pag.paginas > 1 && (
+                    <div className="flex justify-center pt-2">
+                      <Paginacion actual={pag.actual} paginas={pag.paginas} onIr={irAPagina} idioma={idioma} amplia />
+                    </div>
+                  )}
                   {!buscando && resultados.length === 0 && (
                     <div className="bg-white rounded-xl shadow-sm border border-slate-200 py-10 text-center">
                       <Inbox className="w-10 h-10 text-slate-300 mx-auto" />

@@ -1,9 +1,9 @@
 // Índice diario del Tablón Edictal Judicial Único: qué edictos concursales hay y de qué provincia es cada uno.
 // Solo se usa en el servidor (api/teju.ts) y en las pruebas; el navegador recibe el resultado ya en JSON.
 //
-// Criterio de Galicia (comprobado sobre los 104 suplementos del 14/08 al 12/12/2026, 1.400 edictos gallegos):
+// Criterio de Galicia (comprobado sobre los 106 suplementos del 19/08 al 19/12/2026, 1.604 edictos gallegos):
 // 1. Principal: el encabezado de provincia (h5) con el que el BOE agrupa los edictos. Recoge todos los partidos
-//    judiciales, también los que la versión 1 no conocía (O Porriño).
+//    judiciales, también los que la versión 1 no conocía (O Porriño, Noia).
 // 2. Red de seguridad: la lista de ciudades de la versión 1, ampliada con O Porriño, aplicada a la ciudad del
 //    título. Si el título parece gallego pero el encabezado dice otra provincia (o no hay encabezado), el edicto
 //    entra igualmente y se marca «revisar ámbito».
@@ -98,12 +98,27 @@ export function leerIndice(html: string, fecha: Fecha): IndiceDia {
     for (const h of e.childNodes) recorrer(h);
   };
   recorrer(raiz);
+  // Si ese día hubo dos números, no va en el título sino en la pestaña elegida
+  numeroBoe ??= /\d+/.exec(raiz.querySelector('.solapasMultiplesBOES li.current')?.text ?? '')?.[0] ?? null;
 
   // Una página sin cabecera del boletín ni edictos no es un índice que se sepa leer
   if (!numeroBoe && avisos === 0) {
     return { fecha, estado: 'formato_desconocido', numeroBoe: null, edictos: [], mensaje: 'La página del BOE no tiene la estructura esperada.' };
   }
   return { fecha, estado: 'ok', numeroBoe, edictos };
+}
+
+/**
+ * Si un día hubo también un BOE extraordinario, el BOE lleva al sumario de ese número, que no tiene Tablón Edictal.
+ * Devuelve los demás números de ese día, que son donde puede estar, o null si la página no es un sumario del BOE.
+ */
+export function otrosNumerosDelDia(html: string): string[] | null {
+  const raiz = parse(html);
+  if (!raiz.querySelector('#indiceSumario')) return null;
+  return raiz
+    .querySelectorAll('.solapasMultiplesBOES a')
+    .map((a) => /[?&]d=(\d+)/.exec(a.getAttribute('href') ?? '')?.[1])
+    .filter((n): n is string => !!n);
 }
 
 /** ¿Entra el edicto en el ámbito? `provinciaEdicto` es el campo «Provincia:» del edicto, cuando ya se ha leído. */

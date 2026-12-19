@@ -15,8 +15,8 @@ export interface PeticionBusqueda {
 }
 
 export interface Avisos {
-  /** Días que se van a consultar (con «ultimo», cuando el BOE dice cuál es). */
-  onDias: (dias: Fecha[]) => void;
+  /** Días que se van a consultar. `retrocedido`: el último suplemento no tenía edictos del ámbito y se ha ido hacia atrás. */
+  onDias: (dias: Fecha[], retrocedido: boolean) => void;
   onIndice: (dia: IndiceDia, delAmbito: EdictoIndice[]) => void;
   onDetalle: (id: string, detalle: DetalleEdicto | null, error?: string) => void;
   /** Un edicto sin encabezado de provincia resultó no ser del ámbito al leerlo. */
@@ -72,14 +72,50 @@ async function enParalelo<T>(elementos: T[], n: number, tarea: (x: T) => Promise
   await Promise.all(Array.from({ length: Math.min(n, elementos.length) }, trabajador));
 }
 
+/** Días que se retrocede como mucho. En 4 meses, lo más que pasó Lugo sin edictos fueron 14 días. */
+const MAX_RETROCESO = 30;
+
+/**
+ * Último suplemento y, si no tiene edictos del ámbito (casi todos los sábados, en Galicia), los anteriores hasta el
+ * primero que los tenga. Devuelve todos los días leídos, en orden. Se para si un día no se puede leer: seguir sería
+ * saltarse edictos sin decirlo.
+ */
+export async function leerHastaConEdictos(leer: (fecha: Fecha | 'ultimo') => Promise<IndiceDia>, ambito: Ambito, minimo: Fecha = fechaMinima()): Promise<IndiceDia[]> {
+  const parar = (d: IndiceDia) => (d.estado !== 'ok' && d.estado !== 'sin_suplemento') || d.edictos.some((e) => enAmbito(e, ambito));
+  const ultimo = await leer('ultimo');
+  const dias = [ultimo];
+  if (parar(ultimo)) return dias;
+  while (dias.length <= MAX_RETROCESO) {
+    // Lo normal es que baste con el día anterior; si no, de tres en tres para no hacer esperar
+    const lote = Array.from({ length: dias.length === 1 ? 1 : 3 }, (_, i) => sumarDias(dias[0].fecha, -1 - i)).filter((f) => f >= minimo);
+    if (!lote.length) break;
+    for (const d of await Promise.all(lote.map(leer))) {
+      dias.unshift(d);
+      if (parar(d)) return dias;
+    }
+  }
+  return dias;
+}
+
 export async function buscar(p: PeticionBusqueda, avisos: Avisos, signal: AbortSignal): Promise<void> {
   // 1. Días
   let dias: Fecha[];
   const indices = new Map<Fecha, IndiceDia>();
+  let retrocedido = false;
+  /** Un fallo al leer un día es un estado de ese día: no detiene la búsqueda. */
+  const leerDia = async (fecha: Fecha): Promise<IndiceDia> => {
+    try {
+      return await pedirJson<IndiceDia>(`/api/teju?fecha=${fecha}&v=${VERSION_DATOS}`, signal);
+    } catch (e) {
+      if (signal.aborted) throw e;
+      return { fecha, estado: 'error', numeroBoe: null, edictos: [], mensaje: e instanceof Error ? e.message : String(e) };
+    }
+  };
   if (p.modo === 'ultimo' || (p.modo === 'desdeUltima' && !ultimaFechaConsultada())) {
-    const dia = await pedirJson<IndiceDia>(`/api/teju?fecha=ultimo&v=${VERSION_DATOS}`, signal);
-    dias = [dia.fecha];
-    indices.set(dia.fecha, dia);
+    const leidos = await leerHastaConEdictos((f) => (f === 'ultimo' ? pedirJson<IndiceDia>(`/api/teju?fecha=ultimo&v=${VERSION_DATOS}`, signal) : leerDia(f)), p.ambito);
+    dias = leidos.map((d) => d.fecha);
+    for (const d of leidos) indices.set(d.fecha, d);
+    retrocedido = leidos.length > 1;
   } else if (p.modo === 'desdeUltima') {
     dias = diasDesdeUltima(ultimaFechaConsultada()) ?? [hoy()];
   } else if (p.modo === 'rango' && p.desde && p.hasta) {
@@ -87,7 +123,7 @@ export async function buscar(p: PeticionBusqueda, avisos: Avisos, signal: AbortS
   } else {
     dias = [p.desde ?? hoy()];
   }
-  avisos.onDias(dias);
+  avisos.onDias(dias, retrocedido);
 
   // 2. Índices (los días van en orden aunque lleguen desordenados) y detalles según se conocen los edictos
   const pendientes: EdictoIndice[] = [];
@@ -102,16 +138,8 @@ export async function buscar(p: PeticionBusqueda, avisos: Avisos, signal: AbortS
     dias,
     3,
     async (fecha) => {
-      let dia = indices.get(fecha);
-      if (!dia) {
-        try {
-          dia = await pedirJson<IndiceDia>(`/api/teju?fecha=${fecha}&v=${VERSION_DATOS}`, signal);
-        } catch (e) {
-          if (signal.aborted) return;
-          dia = { fecha, estado: 'error', numeroBoe: null, edictos: [], mensaje: e instanceof Error ? e.message : String(e) };
-        }
-      }
-      if (signal.aborted) return;
+      const dia = indices.get(fecha) ?? (await leerDia(fecha).catch(() => null));
+      if (!dia || signal.aborted) return;
       // Sin encabezado de provincia se lee el edicto para ver su campo «Provincia:»
       const delAmbito = dia.edictos.filter((e) => enAmbito(e, p.ambito) || (p.ambito !== 'espana' && !e.provincia));
       if (dia.estado === 'ok') guardarUltimaFecha(dia.fecha);

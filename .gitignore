@@ -30,6 +30,7 @@ yarn-error.log*
 
 # Cache
 .cache/
+.vite/
 *.tsbuildinfo
 
 # Edictos reales descargados para las pruebas de paridad: contienen datos personales

@@ -42,7 +42,7 @@ export function BuscarEdictos({
     <section className="bg-white rounded-xl shadow-sm border border-slate-200">
       <div className="px-4 py-3 border-b border-slate-100 bg-slate-50 rounded-t-xl flex items-center gap-2 min-h-[3.25rem]">
         <Search className="w-4 h-4 text-[#da291c]" />
-        <h2 className="font-semibold text-slate-800">{T.queBuscar}</h2>
+        <h2 id="que-buscar" tabIndex={-1} className="font-semibold text-slate-800 outline-none">{T.queBuscar}</h2>
       </div>
       <form
         className="p-4 grid grid-cols-1 @min-[64rem]:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)_auto] gap-5 items-start"

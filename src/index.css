@@ -29,10 +29,12 @@ body {
 .duration-300 { animation-duration: 0.3s; }
 
 /* ── Scrollbar ──────────────────────────────────────────────────────────────── */
-::-webkit-scrollbar { width: 5px; height: 5px; }
-::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
-::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+/* 16 px para agarrarla con el ratón; el borde transparente deja el asa visible en 10. Nunca mide menos de 56 de alto,
+   para que en una lista larga no quede en un punto. */
+::-webkit-scrollbar { width: 16px; height: 16px; }
+::-webkit-scrollbar-track { background: #eef1f5; }
+::-webkit-scrollbar-thumb { min-height: 56px; min-width: 56px; background: #7b889b; background-clip: content-box; border: 3px solid transparent; border-radius: 9999px; }
+::-webkit-scrollbar-thumb:hover, ::-webkit-scrollbar-thumb:active { background-color: #475569; }
 
 /* ── Prosa del output ───────────────────────────────────────────────────────── */
 .output-prose h2 { font-size: 1rem; font-weight: 700; color: #0f172a; margin-top: 1.5rem; margin-bottom: 0.5rem; }

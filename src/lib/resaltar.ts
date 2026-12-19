@@ -5,6 +5,35 @@ export interface Trozo {
   texto: string;
   /** nif_no_valido: CIF/DNI/NIE con la letra o el carácter de control equivocados. */
   marca: 'nif' | 'nif_no_valido' | 'filtro' | null;
+  /** Dirección web que figura en el texto. */
+  enlace?: string;
+  /** Importe, plazo en días o nombre de un deudor: va en negrita. */
+  fuerte?: boolean;
+}
+
+const RE_ENLACE = /(?:https?:\/\/|www\.)[^\s()<>«»"]+[^\s()<>«»".,;:]/gi;
+const RE_FUERTE = /(?<![\d.,])\d[\d.]*,\d{2}\s?(?:€|euros)|(?<!\p{L})(?:quince|diez|veinte|cinco|treinta|\d{1,3})\s(?:d[ií]as)(?:\s(?:h[aá]biles|naturales))?(?!\p{L})/giu;
+
+/** Como trocear, y además señala las direcciones web y lo que conviene ver de un vistazo. Para leer el texto del edicto. */
+export function trocearLectura(texto: string, filtro = '', deudores: string[] = []): Trozo[] {
+  const zonas: { ini: number; fin: number; enlace?: string; fuerte?: boolean }[] = [];
+  for (const m of texto.matchAll(RE_ENLACE)) zonas.push({ ini: m.index, fin: m.index + m[0].length, enlace: /^www/i.test(m[0]) ? `https://${m[0]}` : m[0] });
+  for (const m of texto.matchAll(RE_FUERTE)) zonas.push({ ini: m.index, fin: m.index + m[0].length, fuerte: true });
+  for (const deudor of deudores) for (let i = texto.indexOf(deudor); i >= 0; i = texto.indexOf(deudor, i + deudor.length)) zonas.push({ ini: i, fin: i + deudor.length, fuerte: true });
+  zonas.sort((a, b) => a.ini - b.ini);
+  const res: Trozo[] = [];
+  let pos = 0;
+  for (const t of trocear(texto, filtro)) {
+    const fin = pos + t.texto.length;
+    // Cada trozo se corta donde empieza o acaba una zona, para que lo buscado se vea también dentro de ella
+    while (pos < fin) {
+      const dentro = zonas.find((z) => z.ini <= pos && pos < z.fin);
+      const corte = Math.min(fin, dentro ? dentro.fin : (zonas.find((z) => z.ini > pos)?.ini ?? fin));
+      res.push({ texto: texto.slice(pos, corte), marca: t.marca, ...(dentro?.enlace && { enlace: dentro.enlace }), ...(dentro?.fuerte && { fuerte: true }) });
+      pos = corte;
+    }
+  }
+  return res;
 }
 
 const sinTildes = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '');

@@ -10,7 +10,7 @@ export const MESES_ACCESO_LIBRE = 4;
  * Versión de los datos que devuelve la API. Va en la URL de cada petición: al cambiarla tras mejorar el parser o el
  * índice, navegadores y CDN piden de nuevo los edictos en lugar de servir la respuesta antigua guardada.
  */
-export const VERSION_DATOS = '3';
+export const VERSION_DATOS = '4';
 export const MAX_DIAS_RANGO = 31;
 
 export type Fecha = string;
@@ -65,7 +65,8 @@ export function diasDelRango(desde: Fecha, hasta: Fecha): Fecha[] {
 /** 2026-12-11 → 11/12/2026, como en el TXT de la versión 1. */
 export const fechaEs = (f: Fecha) => `${f.slice(8, 10)}/${f.slice(5, 7)}/${f.slice(0, 4)}`;
 
-export const urlIndice = (f: Fecha) => `${BOE}/boe_j/dias/${f.slice(0, 4)}/${f.slice(5, 7)}/${f.slice(8, 10)}/index.php?l=J`;
+/** Índice de un día. Con `numero`, el de ese número del BOE: hace falta si ese día hubo también un BOE extraordinario. */
+export const urlIndice = (f: Fecha, numero?: string) => `${BOE}/boe_j/dias/${f.slice(0, 4)}/${f.slice(5, 7)}/${f.slice(8, 10)}/index.php?${numero ? `d=${numero}&` : ''}l=J`;
 export const urlUltimo = `${BOE}/diario_boe/ultimo.php?l=J`;
 export const urlHtml = (id: string) => `${BOE}/diario_boe/txt.php?id=${id}`;
 export const urlPdf = (f: Fecha, id: string) => `${BOE}/boe_j/dias/${f.slice(0, 4)}/${f.slice(5, 7)}/${f.slice(8, 10)}/edi.php?id=${id}`;
@@ -117,6 +118,14 @@ export interface IndiceDia {
   mensaje?: string;
 }
 
+/** Un deudor del edicto con su CIF/DNI/NIE. */
+export interface Deudor {
+  nombre: string | null;
+  nif: string | null;
+  /** no_valido: publicado con la letra o el dígito equivocados. parcial: tapado por el juzgado («12XXXX78Z»). */
+  control: 'valido' | 'no_valido' | 'parcial' | null;
+}
+
 /** Datos de un edicto ya leído. */
 export interface DetalleEdicto {
   id: string;
@@ -124,6 +133,8 @@ export interface DetalleEdicto {
   texto_completo: string;
   /** El dato clave: lo que se comprueba y lo que va al TXT. */
   informacion_adicional: string;
+  /** Todos los deudores detectados, en el orden del edicto. Los campos «deudor» y «nif» son los del primero. */
+  deudores: Deudor[];
   /** Deudor detectado o null. */
   deudor: string | null;
   /** NIF del deudor validado y normalizado (12345678Z, B36000024, X1234567L) o null. */

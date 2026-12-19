@@ -1,15 +1,15 @@
 // TXT para el cruce con la base de deudores. Mismo formato que la versión 1 (generate_txt_report de
 // app_boe_monitor.py), carácter a carácter: el personal de Recaudación ya lo usa así. Cambian solo los datos
-// (deudor y NIF mejor detectados, NIF sin puntos ni guiones) y la fecha del tablón en las búsquedas de varios días.
-import { fechaEs, type DetalleEdicto, type EdictoIndice, type Fecha } from './boe.js';
-import { avisoNoValido } from './nif.js';
+// (deudor y NIF mejor detectados, NIF sin puntos ni guiones; si hay varios deudores, separados por «; ») y la fecha del tablón en las búsquedas de varios días.
+import { fechaEs, type DetalleEdicto, type Deudor, type EdictoIndice, type Fecha } from './boe.js';
+import { textoDeudor, textoNif } from './deudores.js';
 
 export const SIN_DATO = '(ver texto completo del edicto)';
 const IGUALES = '='.repeat(80);
 
 export interface FilaTxt {
   indice: Pick<EdictoIndice, 'titulo' | 'urlHtml'>;
-  detalle: Pick<DetalleEdicto, 'deudor' | 'nif' | 'nifNoValido' | 'nifParcial' | 'numero_concurso' | 'fecha_auto' | 'informacion_adicional'> | null;
+  detalle: Pick<DetalleEdicto, 'deudor' | 'nif' | 'nifNoValido' | 'nifParcial' | 'numero_concurso' | 'fecha_auto' | 'informacion_adicional'> & { deudores?: Deudor[] } | null;
 }
 
 const dos = (n: number) => String(n).padStart(2, '0');
@@ -29,13 +29,6 @@ export function fechaTablon(desde: Fecha | null, hasta: Fecha | null): string {
 /** «1.23 segundos», como la versión 1. */
 export const tiempoTxt = (ms: number) => `${(ms / 1000).toFixed(2)} segundos`;
 
-/** CIF/DNI/NIE tal como va al TXT y al Excel: válido, con el control equivocado (avisado) o tapado por el juzgado. */
-export function textoNif(d: Pick<DetalleEdicto, 'nif' | 'nifNoValido' | 'nifParcial'> | null): string | null {
-  if (d?.nif) return d.nif;
-  if (d?.nifNoValido) return avisoNoValido(d.nifNoValido);
-  return d?.nifParcial ? `${d.nifParcial} (parcial)` : null;
-}
-
 export function generarTxt(filas: FilaTxt[], opciones: { extraccion: Date; desde: Fecha | null; hasta: Fecha | null; ms: number }): string {
   const c: string[] = [
     'REPORTE DE PROCEDIMIENTOS CONCURSALES - BOE',
@@ -51,7 +44,7 @@ export function generarTxt(filas: FilaTxt[], opciones: { extraccion: Date; desde
     c.push(`\nDOCUMENTO ${String(i + 1).padStart(3, '0')}\n${'-'.repeat(40)}`);
     c.push(`📋 Titulo: ${indice.titulo}`);
     c.push(`📋 Url: ${indice.urlHtml}`);
-    c.push(`📋 Deudor: ${d?.deudor ?? SIN_DATO}`);
+    c.push(`📋 Deudor: ${textoDeudor(d) ?? SIN_DATO}`);
     c.push(`📋 Cif dni nie: ${nif ?? SIN_DATO}`);
     c.push(`📋 Numero concurso: ${d?.numero_concurso ?? SIN_DATO}`);
     c.push(`📋 Fecha auto: ${d?.fecha_auto ?? SIN_DATO}`);

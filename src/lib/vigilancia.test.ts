@@ -25,6 +25,13 @@ describe('lista de deudores', () => {
     expect(c.map((x) => x.tipo)).toEqual(['nif']);
   });
 
+  it('cruza también con el segundo deudor, aunque su número esté tapado o mal', () => {
+    const dos = (nif: string, control: 'parcial' | 'no_valido') => ({ ...edicto, deudores: [{ nombre: edicto.deudor, nif: '11111111H', control: 'valido' as const }, { nombre: 'Xoan Ficticio Vilar', nif, control }] });
+    expect(cruzar(dos('22XXX222J', 'parcial'), prepararLista(leerLista('22222222J')))[0]?.tipo).toBe('nif_parcial');
+    expect(cruzar(dos('22222222X', 'no_valido'), prepararLista(leerLista('22222222J')))[0]?.tipo).toBe('nif_numero');
+    expect(cruzar(dos('22XXX222J', 'parcial'), prepararLista(leerLista('Ficticio Vilar, Xoán')))[0]?.tipo).toBe('nombre');
+  });
+
   it('cruza por nombre sin tildes, en otro orden o con coma', () => {
     expect(cruzar(edicto, prepararLista(leerLista('EXEMPLO SOUTO, MARIA PROBA')))[0]?.tipo).toBe('nombre');
     expect(cruzar(edicto, prepararLista(leerLista('María Proba Exemplo Souto')))[0]?.tipo).toBe('nombre');

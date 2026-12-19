@@ -7,7 +7,7 @@ Análisis hecho el 14/12/2026 para que los textos y los datos de Monitor BOE se 
 - BOE, «TEJU. Información y preguntas frecuentes»: https://www.boe.es/edictos_judiciales/preguntas_frecuentes.php
 - Sumarios reales del suplemento de los días 21/09, 07/12, 09/12, 11/12 y 12/12/2026: 10.168 edictos, de ellos 1.520 concursales.
 - 107 edictos concursales de Galicia leídos apartado por apartado.
-- Recorrido de los 104 días accesibles entre el 14/08 y el 12/12/2026: 32.226 edictos concursales, de ellos 1.400 de Galicia.
+- Recorrido de los 104 días accesibles entre el 14/08 y el 12/12/2026: 32.226 edictos concursales, de ellos 1.400 de Galicia. Ese recorrido no leyó los días con BOE extraordinario; repetido el 19/12/2026 con ellos (106 suplementos, desde el 19/08): 36.724 y 1.604.
 
 ## Lo que dice el BOE
 

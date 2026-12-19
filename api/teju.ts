@@ -1,7 +1,7 @@
 // GET /api/teju?fecha=AAAA-MM-DD|ultimo → edictos concursales de toda España de ese día, con su provincia.
 // El filtro de ámbito (Galicia, Lugo) se aplica en el navegador, así una sola copia en caché sirve para todos.
 import { fechaDeUrl, hoy, urlIndice, urlUltimo, type IndiceDia } from '../src/lib/boe.js';
-import { leerIndice } from '../src/lib/teju.js';
+import { leerIndice, otrosNumerosDelDia } from '../src/lib/teju.js';
 import { CACHE_CORTO, CACHE_DIA, CACHE_PUBLICADO, json, traer, validarFecha } from '../src/servidor/http.js';
 
 export async function GET(request: Request): Promise<Response> {
@@ -28,7 +28,22 @@ export async function GET(request: Request): Promise<Response> {
       return json(sin, 200, esHoy ? CACHE_CORTO : CACHE_DIA);
     }
     if (!r.ok) return json({ fecha, estado: 'error', numeroBoe: null, edictos: [], mensaje: `El BOE respondió ${r.status}.` } satisfies IndiceDia, 502);
-    const indice = leerIndice(await r.text(), fecha);
+    let html = await r.text();
+    // Con un BOE extraordinario, el BOE lleva a su sumario (/boe/…): el Tablón Edictal está en el otro número del día
+    if (r.url && !r.url.includes('/boe_j/')) {
+      const numeros = otrosNumerosDelDia(html);
+      let hallado = false;
+      for (const n of numeros ?? []) {
+        const otro = await traer(urlIndice(fecha, n));
+        if (!otro.ok && otro.status !== 404) return json({ fecha, estado: 'error', numeroBoe: null, edictos: [], mensaje: `El BOE respondió ${otro.status}.` } satisfies IndiceDia, 502);
+        if (!otro.ok || !otro.url.includes('/boe_j/')) continue;
+        html = await otro.text();
+        hallado = true;
+        break;
+      }
+      if (numeros && !hallado) return json({ fecha, estado: 'sin_suplemento', numeroBoe: null, edictos: [] } satisfies IndiceDia, 200, CACHE_CORTO);
+    }
+    const indice = leerIndice(html, fecha);
     const cache = esUltimo || esHoy ? CACHE_CORTO : indice.estado === 'ok' ? CACHE_PUBLICADO : CACHE_DIA;
     return json(indice, 200, cache);
   } catch {

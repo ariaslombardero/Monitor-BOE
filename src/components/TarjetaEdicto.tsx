@@ -1,12 +1,16 @@
-// Tarjeta de un edicto. Lo primero que se ve es la INFORMACIÓN ADICIONAL, que es con lo que se comprueba el caso;
-// encima, deudor y NIF detectados y, si hay lista, la coincidencia. Debajo, el PDF firmado y el enlace al BOE.
+// Ficha de un edicto, en gris perla para que cada una se distinga del fondo. Arriba, lo que la identifica y los datos
+// detectados: cada uno es un botón partido, con la lupa para verlo en el PDF firmado y el icono gris para copiarlo.
+// Debajo, la INFORMACIÓN ADICIONAL, que es con lo que se comprueba el caso, y a su lado el resto del edicto; en una
+// ficha estrecha, el resto va debajo y plegado.
 import { AlertTriangle, Check, ChevronDown, Copy, ExternalLink, FileText, Loader2, Sparkles, UserCheck } from 'lucide-react';
-import { memo, useMemo, useState } from 'react';
+import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { apartados } from '../lib/apartados';
-import { fechaEs, type DetalleEdicto, type EdictoIndice } from '../lib/boe';
+import { fechaEs, type DetalleEdicto, type Deudor, type EdictoIndice } from '../lib/boe';
+import { deudoresDe } from '../lib/deudores';
 import { textos, type Idioma } from '../lib/i18n';
 import { esCif } from '../lib/nif';
-import { trocear } from '../lib/resaltar';
+import { ordenar, unirPar, type Bloque } from '../lib/ordenar';
+import { trocear, trocearLectura, type Trozo } from '../lib/resaltar';
 import type { CampoTraza, Objetivo } from '../lib/trazas';
 import type { Coincidencia } from '../lib/vigilancia';
 import { cn } from '../lib/utils';
@@ -19,65 +23,273 @@ export interface Resultado {
   coincidencias: Coincidencia[];
 }
 
-export function Resaltado({ texto, filtro }: { texto: string; filtro: string }) {
-  return (
-    <>
-      {trocear(texto, filtro).map((t, i) =>
-        t.marca === 'nif' ? (
-          <mark key={i} className="bg-amber-100 text-slate-900 font-semibold rounded px-0.5">
-            {t.texto}
-          </mark>
-        ) : t.marca === 'nif_no_valido' ? (
-          <mark key={i} className="bg-transparent text-amber-900 font-semibold underline decoration-amber-500 decoration-dashed decoration-2 underline-offset-2">
-            {t.texto}
-          </mark>
-        ) : t.marca === 'filtro' ? (
-          <mark key={i} className="bg-yellow-200 text-slate-900 rounded">
-            {t.texto}
-          </mark>
-        ) : (
-          <span key={i}>{t.texto}</span>
-        ),
-      )}
-    </>
-  );
+function Trozos({ trozos }: { trozos: Trozo[] }) {
+  return trozos.map((t, i) => {
+    const contenido =
+      t.marca === 'nif' ? (
+        <mark className="bg-amber-100 text-slate-900 font-semibold rounded px-0.5">{t.texto}</mark>
+      ) : t.marca === 'nif_no_valido' ? (
+        <mark className="bg-transparent text-amber-900 font-semibold underline decoration-amber-500 decoration-dashed decoration-2 underline-offset-2">{t.texto}</mark>
+      ) : t.marca === 'filtro' ? (
+        <mark className="bg-yellow-200 text-slate-900 rounded">{t.texto}</mark>
+      ) : (
+        t.texto
+      );
+    if (t.enlace)
+      return (
+        <a key={i} href={t.enlace} target="_blank" rel="noreferrer" className="text-slate-900 underline underline-offset-[3px] hover:text-[#b8102a]">
+          {contenido}
+        </a>
+      );
+    return t.fuerte ? (
+      <b key={i} className="font-semibold text-slate-900">
+        {contenido}
+      </b>
+    ) : (
+      <span key={i}>{contenido}</span>
+    );
+  });
 }
 
-function BotonCopiar({ texto, etiqueta, hecho, className }: { texto: string; etiqueta: string; hecho: string; className?: string }) {
-  const [copiado, setCopiado] = useState(false);
+const Resaltado = ({ texto, filtro }: { texto: string; filtro: string }) => <Trozos trozos={trocear(texto, filtro)} />;
+
+/** Copia al portapapeles y recuerda un momento cómo ha ido, para decirlo junto al botón. */
+function useCopiar(texto: string) {
+  const [estado, setEstado] = useState<'copiado' | 'error' | null>(null);
+  const reloj = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => () => clearTimeout(reloj.current), []);
+  const copiar = async () => {
+    let res: 'copiado' | 'error' = 'copiado';
+    try {
+      await navigator.clipboard.writeText(texto);
+    } catch {
+      res = 'error';
+    }
+    setEstado(res);
+    clearTimeout(reloj.current);
+    reloj.current = setTimeout(() => setEstado(null), 1600);
+  };
+  return { estado, copiar };
+}
+
+const claseAccion = 'flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[13px] font-medium text-slate-700 hover:bg-slate-900/[0.07] cursor-pointer';
+
+function BotonCopiar({ texto, etiqueta, hecho, fallo }: { texto: string; etiqueta: string; hecho: string; fallo: string }) {
+  const { estado, copiar } = useCopiar(texto);
   return (
-    <button
-      type="button"
-      onClick={async () => {
-        await navigator.clipboard.writeText(texto);
-        setCopiado(true);
-        setTimeout(() => setCopiado(false), 1500);
-      }}
-      className={cn('flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100 cursor-pointer', className)}
-      aria-label={etiqueta}
-    >
-      {copiado ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
-      {copiado ? hecho : etiqueta}
+    <button type="button" onClick={copiar} className={claseAccion}>
+      {estado === 'copiado' ? <Check className="w-4 h-4 text-emerald-700" /> : <Copy className="w-4 h-4" />}
+      <span role="status">{estado === 'copiado' ? hecho : estado === 'error' ? fallo : etiqueta}</span>
     </button>
   );
 }
 
-/** Un dato de la tarjeta que, al pulsarlo, abre el PDF firmado con su línea marcada en naranja. */
-function Traza({ campo, valor, ayuda, activo, onVer, className, children }: { campo: CampoTraza; valor: string; ayuda: string; activo: boolean; onVer: (o: Objetivo) => void; className?: string; children: React.ReactNode }) {
+const claseDato = 'inline-flex items-stretch max-w-full bg-white border border-[#bcc4cf] rounded-[7px] shadow-[0_1px_1px_#0f172a14] text-slate-900 font-semibold tabular-nums';
+const claseDatoActivo = 'bg-orange-100 border-orange-500';
+
+interface PropsDato {
+  campo: CampoTraza;
+  valor: string;
+  T: ReturnType<typeof textos>;
+  activo: boolean;
+  onVer: (o: Objetivo) => void;
+}
+
+/** Documento con lupa: «ver en el PDF». Como el de lucide, con la lupa más grande para que se distinga a este tamaño. */
+const Lupa = () => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-[15px] h-[15px] shrink-0 text-[#b8102a]" aria-hidden>
+    <path d="M14 2v4a2 2 0 0 0 2 2h4" />
+    <path d="M4.3 21.2A2 2 0 0 0 6 22h12a2 2 0 0 0 2-2V7l-5-5H6a2 2 0 0 0-2 2v3" />
+    <circle cx="7" cy="14" r="3" />
+    <path d="m11 18-1.8-1.8" />
+  </svg>
+);
+
+/** Dato que solo se puede ver en el PDF: resolución y objeto de la publicación. */
+function Traza({ campo, valor, T, activo, onVer }: PropsDato) {
   return (
     <button
       type="button"
       onClick={() => onVer({ campo, valor })}
-      title={ayuda}
-      className={cn(
-        'text-left underline decoration-dotted decoration-slate-400 underline-offset-[3px] hover:decoration-[#da291c] hover:decoration-solid cursor-pointer rounded-sm',
-        activo && 'bg-orange-100 decoration-orange-500 decoration-solid',
-        className,
-      )}
+      title={T.trazaAyuda}
+      className={cn(claseDato, 'items-center gap-1.5 px-2 py-0.5 text-xs text-left cursor-pointer transition-colors hover:border-[#b8102a]', activo && claseDatoActivo)}
     >
-      {children}
+      <span className="min-w-0 break-words">{valor}</span>
+      <Lupa />
     </button>
   );
+}
+
+/** Botón partido: el dato y la lupa abren el PDF firmado con su línea marcada en naranja; el icono gris lo copia. */
+function Dato({ campo, valor, etiqueta, filtro, T, activo, onVer }: PropsDato & { etiqueta: string; filtro: string }) {
+  const { estado, copiar } = useCopiar(valor);
+  const fondo = activo ? 'hover:bg-orange-200' : 'hover:bg-[#eef0f3]';
+  return (
+    <span className={cn(claseDato, activo && claseDatoActivo, campo !== 'deudor' && valor.length <= 20 && 'whitespace-nowrap')}>
+      <button
+        type="button"
+        onClick={() => onVer({ campo, valor })}
+        title={T.trazaAyuda}
+        className={cn('inline-flex items-center gap-2 min-w-0 pl-2.5 pr-2 py-1 @max-[28.75rem]:min-h-10 rounded-l-md text-left cursor-pointer transition-colors', fondo)}
+      >
+        <span className="min-w-0 break-words">
+          {/* Sin el amarillo de los CIF/DNI/NIE: aquí el dato ya está solo. Lo buscado sí se resalta */}
+          <Trozos trozos={trocear(valor, filtro).map((t) => (t.marca === 'nif' ? { ...t, marca: null } : t))} />
+        </span>
+        <Lupa />
+      </button>
+      <button
+        type="button"
+        onClick={copiar}
+        title={T.copiarDato(etiqueta)}
+        aria-label={T.copiarDato(etiqueta)}
+        className={cn(
+          'relative inline-flex items-center shrink-0 px-2 @max-[28.75rem]:px-3 @max-[19rem]:px-2 rounded-r-md border-l text-slate-500 hover:text-slate-900 cursor-pointer transition-colors',
+          activo ? 'border-orange-300' : 'border-[#dfe3e9]',
+          fondo,
+        )}
+      >
+        {estado === 'copiado' ? <Check className="w-[15px] h-[15px] text-emerald-700" strokeWidth={2.5} aria-hidden /> : <Copy className="w-[15px] h-[15px]" aria-hidden />}
+        {estado && (
+          <span className="absolute right-0 bottom-[calc(100%+7px)] z-10 px-2.5 py-0.5 rounded-md bg-slate-900 text-white text-[13px] font-medium whitespace-nowrap" aria-hidden>
+            {estado === 'copiado' ? T.copiado : T.noCopiado}
+          </span>
+        )}
+      </button>
+      <span className="sr-only" role="status">
+        {estado === 'copiado' ? `${T.copiado}: ${valor}` : estado === 'error' ? T.noCopiado : ''}
+      </span>
+    </span>
+  );
+}
+
+/** Qué hace cada icono de las fichas. Se muestra una vez, encima de los resultados. */
+export function LeyendaDatos({ idioma }: { idioma: Idioma }) {
+  const T = textos(idioma);
+  return (
+    <p className="flex flex-wrap items-center gap-x-5 gap-y-1 text-xs text-slate-600">
+      <span className="inline-flex items-center gap-1.5">
+        <Lupa />
+        {T.leyendaVer}
+      </span>
+      <span className="inline-flex items-center gap-1.5">
+        <Copy className="w-[15px] h-[15px] shrink-0 text-slate-500" aria-hidden />
+        {T.leyendaCopiar}
+      </span>
+    </p>
+  );
+}
+
+const clasePares = 'grid grid-cols-[minmax(7rem,10.5rem)_minmax(0,1fr)] gap-x-3.5 gap-y-1';
+
+/** La información adicional, colocada por puntos, importes y datos. Las palabras son las del edicto. */
+function Bloques({ bloques, pintar, dentro = false }: { bloques: Bloque[]; pintar: (t: string) => React.ReactNode; dentro?: boolean }) {
+  return bloques.map((b, i) => {
+    switch (b.tipo) {
+      case 'parrafo':
+        return <p key={i}>{pintar(b.texto)}</p>;
+      case 'datos':
+        // Uno suelto se lee mejor seguido que en dos columnas
+        if (b.pares.length === 1) return <p key={i}>{pintar(unirPar(b.pares[0]))}</p>;
+        return (
+          <dl key={i} className={clasePares}>
+            {b.pares.map(([a, v], j) => (
+              <div key={j} className="contents">
+                <dt className="text-slate-600">{a}</dt>
+                <dd className="text-slate-900">{pintar(v)}</dd>
+              </div>
+            ))}
+          </dl>
+        );
+      case 'importes':
+        return (
+          <table key={i} className="w-full max-w-[32rem] border-collapse">
+            <tbody>
+              {b.filas.map(([a, v], j) => (
+                <tr key={j} className="border-b border-slate-200">
+                  <td className="py-1 pr-4">{pintar(a)}</td>
+                  <td className="py-1 text-right align-top whitespace-nowrap tabular-nums text-slate-900">{v}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        );
+      case 'punto':
+        return (
+          <div key={i} className="grid grid-cols-[2.125rem_minmax(0,1fr)]">
+            <span className={cn('font-semibold tabular-nums', dentro ? 'text-slate-900' : 'text-[#820f21]')}>{b.numero}</span>
+            <div className="min-w-0 space-y-2">
+              <Bloques bloques={b.bloques} pintar={pintar} dentro />
+            </div>
+          </div>
+        );
+      case 'firma':
+        return (
+          <p key={i} className="pt-2.5 border-t border-slate-200 text-xs leading-normal text-slate-600">
+            {pintar(b.texto)}
+          </p>
+        );
+    }
+  });
+}
+
+const enFrase = (t: string) => t.charAt(0) + t.slice(1).toLowerCase();
+
+/** Un apartado del edicto: los datos «Etiqueta: valor» en dos columnas y lo demás como párrafo. */
+function ApartadoEdicto({ titulo, lineas, filtro, deudores }: { titulo: string; lineas: string[]; filtro: string; deudores: string[] }) {
+  return (
+    <section className="min-w-0 space-y-1.5">
+      <h4 className="pb-0.5 border-b border-[#cdd3db] font-semibold text-slate-900">{enFrase(titulo)}</h4>
+      {lineas.map((l, i) => {
+        const m = /^([^:]{2,60}):\s(.+)$/.exec(l);
+        return m && !/^https?$/i.test(m[1]) && l.length < 160 ? (
+          <dl key={i} className="grid grid-cols-[5.75rem_minmax(0,1fr)] gap-x-2.5">
+            <dt className="text-slate-600">{m[1]}</dt>
+            <dd className="text-slate-900">
+              <Trozos trozos={trocearLectura(m[2], filtro, deudores)} />
+            </dd>
+          </dl>
+        ) : (
+          <p key={i}>
+            <Trozos trozos={trocearLectura(l, filtro, deudores)} />
+          </p>
+        );
+      })}
+    </section>
+  );
+}
+
+const claseResto = 'min-w-0 space-y-3.5 px-1 @min-[28.75rem]:px-0 text-[13px] leading-[1.55] break-words';
+
+/** Ancho de la ficha desde el que el resto del edicto va al lado. Es el mismo 51rem de las clases «@min-[51rem]». */
+const ANCHA = 816;
+/** Alto de la información adicional plegada, en px. Al lado del edicto cabe más: como poco esto, y hasta igualar la columna. */
+const ALTO_PLEGADO = { ancha: 330, estrecha: 192 };
+
+/** Si la información adicional no cabe plegada, para ofrecer «Seguir leyendo» solo cuando hace falta. */
+function useLargo(hayTexto: boolean) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [tope, setTope] = useState<number | null>(null);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    const ficha = el?.closest('article');
+    if (!el || !ficha) return;
+    const medir = () => {
+      const alDe = (sel: string) => ficha.querySelector<HTMLElement>(sel)?.offsetHeight ?? 0;
+      const destinatarios = alDe('[data-destinatarios]');
+      // Lo que queda junto al resto del edicto, quitando el título, los márgenes y el botón de la caja, y los destinatarios
+      const hueco = alDe('[data-resto]') - 102 - (destinatarios && destinatarios + 16);
+      const alto = ficha.clientWidth >= ANCHA ? Math.max(ALTO_PLEGADO.ancha, hueco) : ALTO_PLEGADO.estrecha;
+      // Por unas pocas líneas no compensa plegar
+      setTope(el.offsetHeight > alto + 72 ? alto : null);
+    };
+    medir();
+    const ro = new ResizeObserver(medir);
+    ro.observe(el);
+    ro.observe(ficha);
+    return () => ro.disconnect();
+  }, [hayTexto]);
+  return { ref, tope };
 }
 
 export const TarjetaEdicto = memo(function TarjetaEdicto({
@@ -102,33 +314,58 @@ export const TarjetaEdicto = memo(function TarjetaEdicto({
 }) {
   const T = textos(idioma);
   const ver = (o: Objetivo) => onVerPdf(r, o);
-  const esActivo = (campo: CampoTraza) => activo && objetivo?.campo === campo;
+  const esActivo = (campo: CampoTraza, valor?: string) => activo && objetivo?.campo === campo && (valor === undefined || objetivo.valor === valor);
   const { indice: e, detalle: d } = r;
   const [completo, setCompleto] = useState(false);
   const [verEdicto, setVerEdicto] = useState(false);
-  const otros = useMemo(() => (verEdicto && d ? apartados(d.texto_completo).filter((a) => a.titulo !== 'INFORMACIÓN ADICIONAL') : []), [verEdicto, d]);
+  const bloques = useMemo(() => ordenar(d?.informacion_adicional ?? ''), [d]);
+  const otros = useMemo(() => (d ? apartados(d.texto_completo).filter((a) => a.titulo !== 'INFORMACIÓN ADICIONAL') : []), [d]);
+  const destinatarios = otros.filter((a) => a.titulo === 'DESTINATARIOS');
+  const { ref: refInfo, tope } = useLargo(!!d);
   const info = d?.informacion_adicional ?? '';
-  const largo = info.length > 700;
+  const deudores = useMemo(() => (d ? deudoresDe(d) : []), [d]);
+  const nombres = useMemo(() => deudores.flatMap((x) => x.nombre ?? []), [deudores]);
+  const varios = deudores.length > 1;
   const coincide = r.coincidencias.length > 0;
-  const nif = d?.nif ?? d?.nifNoValido ?? d?.nifParcial ?? null;
-  const noValido = !d?.nif && !!d?.nifNoValido;
   const copiable = d
-    ? [e.titulo, e.urlHtml, `${T.deudor}: ${d.deudor ?? '—'}`, `${T.nif}: ${nif ?? '—'}${noValido ? ` (${T.nifNoValidoCorto})` : ''}`, `${T.numero}: ${d.numero_concurso ?? '—'}`, '', `${T.infoAdicional.toUpperCase()}:`, info].join('\n')
+    ? [e.titulo, e.urlHtml, ...deudores.flatMap((x) => [`${T.deudor}: ${x.nombre ?? '—'}`, `${T.nif}: ${x.nif ?? '—'}${x.control === 'no_valido' ? ` (${T.nifNoValidoCorto})` : ''}`]), `${T.numero}: ${d.numero_concurso ?? '—'}`, '', `${T.infoAdicional.toUpperCase()}:`, info].join('\n')
     : e.titulo;
+
+  const dato = { T, onVer: ver };
+  const pintar = (t: string) => <Trozos trozos={trocearLectura(t, filtro, nombres)} />;
+  const numeroDe = ({ nif, control }: Deudor) => {
+    if (!nif) return <span className={cn(varios && 'leading-[1.875rem]')}>—</span>;
+    if (control === 'parcial') return <span className="font-semibold text-slate-900">{nif}</span>;
+    return (
+      <>
+        <Dato campo="nif" valor={nif} etiqueta={T.nif} filtro={filtro} activo={esActivo('nif', nif)} {...dato} />
+        {control === 'no_valido' && (
+          <p className="mt-1.5 flex items-start gap-1 text-xs leading-snug text-[#7c2d12] [contain:inline-size]">
+            <AlertTriangle className="w-3.5 h-3.5 shrink-0 mt-0.5" aria-hidden />
+            {T.nifNoValido(esCif(nif))}
+          </p>
+        )}
+      </>
+    );
+  };
+  // En una ficha estrecha (móvil), el deudor va a todo el ancho y los demás, uno por fila con su etiqueta al lado
+  const celda = 'min-w-0 @max-[28.75rem]:grid @max-[28.75rem]:grid-cols-[5rem_minmax(0,1fr)] @max-[28.75rem]:items-center';
+  const etiquetaDato = 'text-xs leading-snug text-slate-600 mb-1';
+  const etiquetaFila = cn(etiquetaDato, '@max-[28.75rem]:mb-0');
 
   return (
     <article
       data-edicto={e.id}
       className={cn(
-        '@container bg-white rounded-xl border shadow-sm overflow-hidden scroll-mt-48',
-        coincide ? 'border-[#da291c] ring-2 ring-[#da291c]/20' : 'border-slate-200',
+        '@container bg-[#f0f1f3] rounded-xl border shadow-[0_1px_2px_#0f172a0d,0_6px_16px_-8px_#0f172a1f] overflow-hidden scroll-mt-48 text-sm text-slate-700',
+        coincide ? 'border-[#da291c] ring-2 ring-[#da291c]/20' : 'border-[#d8dbe1]',
         activo && 'outline-4 outline-offset-2 outline-orange-400',
       )}
       aria-label={e.titulo}
       aria-current={activo || undefined}
     >
       {coincide && (
-        <div className="px-4 py-2 bg-[#da291c] text-white text-sm font-semibold flex flex-wrap items-center gap-x-3 gap-y-1" role="status">
+        <div className="px-4 @min-[28.75rem]:px-6 py-2 bg-[#da291c] text-white text-sm font-semibold flex flex-wrap items-center gap-x-3 gap-y-1" role="status">
           <UserCheck className="w-4 h-4" />
           {r.coincidencias.map((c, i) => (
             <span key={i}>
@@ -138,201 +375,162 @@ export const TarjetaEdicto = memo(function TarjetaEdicto({
         </div>
       )}
 
-      <div className="p-4 @min-[40rem]:p-5 space-y-3">
-        {/* Cabecera: provincia, resolución y objeto (tal como los publica el edicto), fecha y referencia */}
-        <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-semibold">
-          {(e.provincia ?? d?.provincia) && <span className="px-2 py-0.5 rounded-full bg-slate-900 text-white">{e.provincia ?? d?.provincia}</span>}
-          {d && (d.tipoResolucion || d.objetoPublicacion) && (
-            <span className="px-2 py-0.5 rounded-full border bg-slate-50 text-slate-700 border-slate-200" title={T.objetoAyuda}>
-              {d.tipoResolucion && (
-                <Traza campo="resolucion" valor={d.tipoResolucion} ayuda={T.trazaAyuda} activo={esActivo('resolucion')} onVer={ver}>
-                  {d.tipoResolucion}
-                </Traza>
-              )}
-              {d.tipoResolucion && d.objetoPublicacion && ' · '}
-              {d.objetoPublicacion && (
-                <Traza campo="objeto" valor={d.objetoPublicacion} ayuda={T.trazaAyuda} activo={esActivo('objeto')} onVer={ver}>
-                  {d.objetoPublicacion}
-                </Traza>
-              )}
+      {/* Cabecera: título y órgano, resolución y objeto (tal como los publica el edicto), provincia, fecha y referencia */}
+      <header className="bg-[#e2e5ea] px-4 @min-[28.75rem]:px-6 py-4 space-y-3.5">
+        <div className="space-y-1">
+          <h3 className="text-base font-semibold leading-snug text-slate-900 text-pretty">
+            <Resaltado texto={e.titulo} filtro={filtro} />
+            {r.nuevo && (
+              <span className="inline-flex items-center gap-1 align-[2px] ml-2 px-1.5 rounded-md bg-emerald-50 border border-emerald-300 text-xs leading-5 font-medium text-emerald-800" title={T.nuevoAyuda}>
+                <Sparkles className="w-3 h-3" aria-hidden />
+                {T.nuevo}
+              </span>
+            )}
+          </h3>
+          {e.organo && <p>{d?.organoJudicial ?? e.organo}</p>}
+          <div className="flex flex-wrap items-center gap-x-3.5 gap-y-1.5 pt-1 text-xs text-slate-600 tabular-nums">
+            {d && (d.tipoResolucion || d.objetoPublicacion) && (
+              <span className="flex flex-wrap gap-1.5" title={T.objetoAyuda}>
+                {d.tipoResolucion && <Traza campo="resolucion" valor={d.tipoResolucion} activo={esActivo('resolucion')} {...dato} />}
+                {d.objetoPublicacion && <Traza campo="objeto" valor={d.objetoPublicacion} activo={esActivo('objeto')} {...dato} />}
+              </span>
+            )}
+            {(e.provincia ?? d?.provincia) && <span className="font-semibold text-slate-800">{e.provincia ?? d?.provincia}</span>}
+            <span>
+              BOE {fechaEs(e.fecha)} · {e.id}
             </span>
-          )}
-          {r.nuevo && (
-            <span className="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 flex items-center gap-1" title={T.nuevoAyuda}>
-              <Sparkles className="w-3 h-3" />
-              {T.nuevo}
-            </span>
-          )}
-          <span className="text-slate-500 font-medium ml-auto tabular-nums text-right">
-            BOE {fechaEs(e.fecha)} · {e.id}
             {cve && (
-              <span className="block font-normal font-mono text-[10px] text-slate-400 truncate max-w-[16rem]" title={T.cveAyuda}>
+              <span className="truncate max-w-[16rem]" title={T.cveAyuda}>
                 CVE {cve}
               </span>
             )}
-          </span>
+          </div>
         </div>
 
-        <h3 className="font-semibold text-slate-900 leading-snug">
-          <Resaltado texto={e.titulo} filtro={filtro} />
-        </h3>
-        {e.organo && <p className="text-xs text-slate-500 -mt-2">{d?.organoJudicial ?? e.organo}</p>}
-
-        {e.revisarAmbito && (
-          <p className="flex items-start gap-1.5 text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-md px-2 py-1.5">
-            <AlertTriangle className="w-3.5 h-3.5 shrink-0 mt-px" />
-            {T.revisarAmbito}
-          </p>
-        )}
-
-        {!d && !r.error && (
-          <p className="flex items-center gap-2 text-sm text-slate-500">
-            <Loader2 className="w-4 h-4 animate-spin" />
-            {T.cargandoEdicto}
-          </p>
-        )}
-        {r.error && (
-          <p className="flex items-center gap-2 text-sm text-red-700">
-            <AlertTriangle className="w-4 h-4" />
-            {T.errorEdicto}
-          </p>
-        )}
-
         {d && (
-          <>
-            {/* Datos detectados */}
-            <dl className="grid grid-cols-2 @lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_auto_auto] gap-x-4 gap-y-2 text-sm">
-              <div className="col-span-2 @lg:col-span-1 min-w-0">
-                <dt className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">{T.deudor}</dt>
-                <dd className={cn('font-semibold', d.deudor ? 'text-slate-900' : 'text-slate-400 font-normal italic text-xs')}>
-                  {d.deudor ? (
-                    <Traza campo="deudor" valor={d.deudor} ayuda={T.trazaAyuda} activo={esActivo('deudor')} onVer={ver}>
-                      <Resaltado texto={d.deudor} filtro={filtro} />
-                    </Traza>
-                  ) : (
-                    T.noDetectado
-                  )}
+          <dl className="grid gap-x-5 gap-y-2 @min-[28.75rem]:gap-y-3.5 @min-[28.75rem]:grid-cols-2 @min-[51rem]:grid-cols-[minmax(0,2.6fr)_minmax(max-content,1.2fr)_minmax(max-content,1fr)_minmax(max-content,1fr)]">
+            {/* Con varios deudores, cada nombre y su número quedan en la misma línea; en una ficha estrecha, el número va debajo del nombre */}
+            <div className={cn('min-w-0', varios && '@max-[51rem]:col-span-full')}>
+              <dt className={etiquetaDato}>{varios ? T.deudores : T.deudor}</dt>
+              {deudores.map((x, i) => (
+                <dd key={i} className={cn(varios && 'min-h-[1.875rem] @max-[51rem]:flex @max-[51rem]:flex-wrap @max-[51rem]:gap-x-2.5 @max-[51rem]:gap-y-1.5', i > 0 && 'mt-1.5 @max-[28.75rem]:mt-3')}>
+                  {x.nombre ? <Dato campo="deudor" valor={x.nombre} etiqueta={T.deudor} filtro={filtro} activo={esActivo('deudor', x.nombre)} {...dato} /> : <span className="text-slate-600">{T.noDetectado}</span>}
+                  {varios && x.nif && <span className="@min-[51rem]:hidden">{numeroDe(x)}</span>}
                 </dd>
-              </div>
-              <div className="min-w-0">
-                <dt className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">{d.nif || d.nifNoValido || !d.nifParcial ? T.nif : T.nifParcial}</dt>
-                <dd className={cn('font-mono', noValido ? 'text-amber-800 font-semibold' : nif ? 'text-slate-900 font-semibold' : 'text-slate-400 italic text-xs font-sans')}>
-                  {nif && (d.nif || d.nifNoValido) ? (
-                    <Traza campo="nif" valor={nif} ayuda={T.trazaAyuda} activo={esActivo('nif')} onVer={ver}>
-                      {nif}
-                    </Traza>
-                  ) : (
-                    (nif ?? '—')
-                  )}
+              ))}
+            </div>
+            <div className={varios ? 'min-w-0 @max-[51rem]:hidden' : celda}>
+              <dt className={etiquetaFila}>{deudores.some((x) => x.control && x.control !== 'parcial') || !deudores[0].nif ? T.nif : T.nifParcial}</dt>
+              {deudores.map((x, i) => (
+                <dd key={i} className={cn(varios && 'min-h-[1.875rem]', i > 0 && 'mt-1.5')}>
+                  {numeroDe(x)}
                 </dd>
-                {noValido && (
-                  <p className="mt-0.5 flex items-start gap-1 text-[11px] leading-snug text-amber-800">
-                    <AlertTriangle className="w-3 h-3 shrink-0 mt-px" />
-                    {T.nifNoValido(esCif(d.nifNoValido!))}
-                  </p>
-                )}
-              </div>
-              <div>
-                <dt className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">{T.numero}</dt>
-                <dd className="tabular-nums text-slate-800">
-                  {d.numero_concurso ? (
-                    <Traza campo="numero" valor={d.numero_concurso} ayuda={T.trazaAyuda} activo={esActivo('numero')} onVer={ver}>
-                      {d.numero_concurso}
-                    </Traza>
-                  ) : (
-                    '—'
-                  )}
-                </dd>
-              </div>
-              <div>
-                <dt className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">{T.fechaDe(d.tipoResolucion)}</dt>
-                <dd className="tabular-nums text-slate-800">
-                  {d.fecha_auto ? (
-                    <Traza campo="fecha" valor={d.fecha_auto} ayuda={T.trazaAyuda} activo={esActivo('fecha')} onVer={ver}>
-                      {d.fecha_auto}
-                    </Traza>
-                  ) : (
-                    '—'
-                  )}
-                </dd>
-              </div>
-            </dl>
+              ))}
+            </div>
+            <div className={celda}>
+              <dt className={etiquetaFila}>{T.numero}</dt>
+              <dd>{d.numero_concurso ? <Dato campo="numero" valor={d.numero_concurso} etiqueta={T.numero} filtro={filtro} activo={esActivo('numero')} {...dato} /> : '—'}</dd>
+            </div>
+            <div className={celda}>
+              <dt className={etiquetaFila}>{T.fechaDe(d.tipoResolucion)}</dt>
+              <dd>{d.fecha_auto ? <Dato campo="fecha" valor={d.fecha_auto} etiqueta={T.fechaDe(d.tipoResolucion)} filtro={filtro} activo={esActivo('fecha')} {...dato} /> : '—'}</dd>
+            </div>
+          </dl>
+        )}
+      </header>
 
-            {/* Información adicional: el dato clave */}
-            <section className="rounded-lg bg-slate-50 border border-slate-200 p-3">
-              <h4 className="text-[11px] font-bold uppercase tracking-widest text-[#da291c] mb-1.5">{T.infoAdicional}</h4>
-              <p className={cn('text-sm text-slate-700 leading-relaxed whitespace-pre-line', largo && !completo && 'line-clamp-[8]')}>
-                <Resaltado texto={info} filtro={filtro} />
-              </p>
-              {largo && (
-                <button type="button" onClick={() => setCompleto(!completo)} className="mt-1 text-xs font-semibold text-[#da291c] hover:underline cursor-pointer" aria-expanded={completo}>
+      {(e.revisarAmbito || !d) && (
+        <div className="px-4 @min-[28.75rem]:px-6 pt-4 space-y-3">
+          {e.revisarAmbito && (
+            <p className="flex items-start gap-1.5 text-sm text-amber-900 bg-amber-50 border border-amber-300 rounded-md px-2.5 py-1.5">
+              <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" aria-hidden />
+              {T.revisarAmbito}
+            </p>
+          )}
+          {!d && !r.error && (
+            <p className="flex items-center gap-2 pb-4 text-slate-600">
+              <Loader2 className="w-4 h-4 animate-spin" aria-hidden />
+              {T.cargandoEdicto}
+            </p>
+          )}
+          {!d && r.error && (
+            <p className="flex items-center gap-2 pb-4 text-red-800">
+              <AlertTriangle className="w-4 h-4" aria-hidden />
+              {T.errorEdicto}
+            </p>
+          )}
+        </div>
+      )}
+
+      {d && (
+        <div className={cn('p-3 @min-[28.75rem]:px-6 @min-[28.75rem]:py-4 grid gap-x-6 gap-y-4', otros.length > 0 && '@min-[51rem]:grid-cols-[minmax(0,1fr)_clamp(16.875rem,29%,21.25rem)] @min-[51rem]:grid-rows-[auto_1fr]')}>
+          {/* Información adicional: el dato clave */}
+          <section className="min-w-0 self-start bg-white rounded-[10px] border border-[#820f21] overflow-hidden">
+            <h4 className="px-4 @min-[28.75rem]:px-6 py-2 bg-[#820f21] text-white text-sm font-semibold">{T.infoAdicional}</h4>
+            <div className="p-4 @min-[28.75rem]:px-6 @min-[28.75rem]:py-4">
+              <div
+                data-info
+                className={cn('overflow-hidden', tope && !completo && '[mask-image:linear-gradient(to_bottom,#000_70%,transparent)]')}
+                style={tope && !completo ? { maxHeight: tope } : undefined}
+              >
+                <div ref={refInfo} className="space-y-2 text-sm leading-[1.6] text-slate-800 break-words">
+                  <Bloques bloques={bloques} pintar={pintar} />
+                </div>
+              </div>
+              {tope && (
+                <button type="button" onClick={() => setCompleto(!completo)} className="mt-2 flex items-center gap-1 text-[13px] font-semibold text-[#b8102a] hover:underline cursor-pointer" aria-expanded={completo}>
+                  <ChevronDown className={cn('w-4 h-4 transition-transform', completo && 'rotate-180')} aria-hidden />
                   {completo ? T.verMenos : T.verTodo}
                 </button>
               )}
-            </section>
+            </div>
+          </section>
 
-            {/* El resto del edicto, plegado: ÓRGANO, PROCEDIMIENTO, RESOLUCIÓN Y DESTINATARIOS */}
-            {verEdicto && (
-              <section className="rounded-lg border border-slate-200 p-3 space-y-2.5" aria-label={T.edictoCompleto}>
-                <p className="text-[11px] text-slate-500">{T.edictoCompletoNota}</p>
-                {otros.length ? (
-                  otros.map((a) => (
-                    <div key={a.titulo}>
-                      <h4 className="text-[11px] font-bold uppercase tracking-widest text-slate-500">{a.titulo}</h4>
-                      {a.lineas.map((l, i) => {
-                        const m = /^([^:]{2,60}):\s(.+)$/.exec(l);
-                        return (
-                          <p key={i} className="text-sm text-slate-700 leading-relaxed">
-                            {m && !/^https?$/i.test(m[1]) ? (
-                              <>
-                                <span className="text-slate-500">{m[1]}:</span> <Resaltado texto={m[2]} filtro={filtro} />
-                              </>
-                            ) : (
-                              <Resaltado texto={l} filtro={filtro} />
-                            )}
-                          </p>
-                        );
-                      })}
-                    </div>
-                  ))
-                ) : (
-                  <p className="text-sm text-slate-700 leading-relaxed whitespace-pre-line">
-                    <Resaltado texto={d.texto_completo} filtro={filtro} />
-                  </p>
-                )}
-              </section>
-            )}
-          </>
-        )}
-
-        {/* Acciones */}
-        <div className="flex flex-wrap items-center gap-1 pt-1">
-          <button
-            type="button"
-            onClick={() => onVerPdf(r, null)}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-900 text-white hover:bg-slate-800 cursor-pointer"
-          >
-            <FileText className="w-3.5 h-3.5" />
-            {T.verPdf}
-            {e.pdfInfo && <span className="font-normal text-slate-300">· {e.pdfInfo}</span>}
-          </button>
-          {d && (
-            <button
-              type="button"
-              onClick={() => setVerEdicto(!verEdicto)}
-              aria-expanded={verEdicto}
-              className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100 cursor-pointer"
-            >
-              <ChevronDown className={cn('w-3.5 h-3.5 transition-transform', verEdicto && 'rotate-180')} />
-              {verEdicto ? T.ocultarEdicto : T.verEdicto}
-            </button>
+          {/* El resto del edicto: al lado y siempre a la vista; en una ficha estrecha, debajo y plegado */}
+          {otros.length > 0 ? (
+            <>
+              <div className={cn(claseResto, 'self-start @min-[51rem]:col-start-2 @min-[51rem]:row-span-2', !verEdicto && '@max-[51rem]:hidden')} data-resto>
+                {otros.filter((a) => a.titulo !== 'DESTINATARIOS').map((a, i) => (
+                  <ApartadoEdicto key={i} titulo={a.titulo} lineas={a.lineas} filtro={filtro} deudores={nombres} />
+                ))}
+              </div>
+              {/* Los destinatarios, en la columna ancha: es texto corrido */}
+              {destinatarios.length > 0 && (
+                <div className={cn(claseResto, 'self-start @min-[51rem]:col-start-1', !verEdicto && '@max-[51rem]:hidden')} data-destinatarios>
+                  {destinatarios.map((a, i) => (
+                    <ApartadoEdicto key={i} titulo={a.titulo} lineas={a.lineas} filtro={filtro} deudores={nombres} />
+                  ))}
+                </div>
+              )}
+            </>
+          ) : (
+            verEdicto && (
+              <p className={cn(claseResto, 'whitespace-pre-line')} data-resto>
+                <Trozos trozos={trocearLectura(d.texto_completo, filtro)} />
+              </p>
+            )
           )}
-          {d && <BotonCopiar texto={copiable} etiqueta={T.copiar} hecho={T.copiado} />}
-          <a href={e.urlHtml} target="_blank" rel="noreferrer" className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-100">
-            <ExternalLink className="w-3.5 h-3.5" />
-            {T.verBoe}
-          </a>
         </div>
+      )}
+
+      {/* Acciones */}
+      <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1 px-3 @min-[28.75rem]:px-6 py-2 border-t border-[#d8dbe1]">
+        <button type="button" onClick={() => onVerPdf(r, null)} className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[13px] font-medium bg-slate-900 text-white hover:bg-slate-800 cursor-pointer">
+          <FileText className="w-4 h-4" aria-hidden />
+          {T.verPdf}
+          {e.pdfInfo && <span className="font-normal text-slate-300">· {e.pdfInfo}</span>}
+        </button>
+        {d && (
+          <button type="button" onClick={() => setVerEdicto(!verEdicto)} aria-expanded={verEdicto} className={cn(claseAccion, otros.length > 0 && '@min-[51rem]:hidden')}>
+            <ChevronDown className={cn('w-4 h-4 transition-transform', verEdicto && 'rotate-180')} aria-hidden />
+            {verEdicto ? T.ocultarEdicto : T.verEdicto}
+          </button>
+        )}
+        {d && <BotonCopiar texto={copiable} etiqueta={T.copiar} hecho={T.copiado} fallo={T.noCopiado} />}
+        <a href={e.urlHtml} target="_blank" rel="noreferrer" className={claseAccion}>
+          <ExternalLink className="w-4 h-4" aria-hidden />
+          {T.verBoe}
+        </a>
       </div>
     </article>
   );

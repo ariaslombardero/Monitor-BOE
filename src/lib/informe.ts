@@ -4,7 +4,7 @@
 // poder comprobarlo todo en el BOE. Las tablas tienen dos columnas para que el PDF las maquete bien.
 import { fechaEs, urlIndice, type DetalleEdicto, type EdictoIndice, type Fecha, type IndiceDia } from './boe.js';
 import { textos, type Idioma } from './i18n.js';
-import { textoNif } from './txt.js';
+import { deudoresDe, textoDeudor, textoNif } from './deudores.js';
 import type { Coincidencia } from './vigilancia.js';
 
 export interface FilaInforme {
@@ -172,7 +172,7 @@ export function informeMarkdown(d: DatosInforme): string {
   // ── Avisos ──
   const ref = (f: FilaInforme) => f.indice.id;
   const avisos: Array<[string, FilaInforme[]]> = [
-    [l.avisoControl, d.filas.filter((f) => f.detalle && !f.detalle.nif && f.detalle.nifNoValido)],
+    [l.avisoControl, d.filas.filter((f) => f.detalle && deudoresDe(f.detalle).some((x) => x.control === 'no_valido'))],
     [l.avisoSinDeudor, d.filas.filter((f) => f.detalle && !f.detalle.deudor)],
     [l.avisoAmbito, d.filas.filter((f) => f.indice.revisarAmbito)],
     [l.avisoSinCve, d.filas.filter((f) => !d.cves[f.indice.id])],
@@ -197,9 +197,10 @@ export function informeMarkdown(d: DatosInforme): string {
       [l.provincia, celda(e.provincia ?? x?.provincia ?? '—')],
     ];
     if (x) {
+      const varios = deudoresDe(x).length > 1;
       datos.push(
         [l.resolucion, celda([x.tipoResolucion, x.objetoPublicacion].filter(Boolean).join(' · '))],
-        [T.deudor, celda(x.deudor ?? T.noDetectado)],
+        [varios ? T.deudores : T.deudor, celda(textoDeudor(x) ?? T.noDetectado)],
         [T.nif, celda(textoNif(x) ?? '—')],
         [T.numero, celda(x.numero_concurso ?? '—')],
         [T.fechaDe(x.tipoResolucion), celda(x.fecha_auto ?? '—')],

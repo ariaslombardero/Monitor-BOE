@@ -1,5 +1,5 @@
-// Trazabilidad: qué líneas del PDF firmado hay que marcar. Siempre se marcan (en amarillo) las del deudor y su
-// CIF/DNI/NIE; si se ha pulsado un dato de la tarjeta, sus líneas se marcan además en naranja, para comprobar de
+// Trazabilidad: qué líneas del PDF firmado hay que marcar. Siempre se marcan (en amarillo) las de los deudores y
+// sus CIF/DNI/NIE; si se ha pulsado un dato de la tarjeta, sus líneas se marcan además en naranja, para comprobar de
 // dónde sale. Trabaja con el texto de cada línea del PDF, así que se puede probar sin pdf.js.
 import { normalizarNif } from './nif.js';
 
@@ -12,9 +12,9 @@ export interface Objetivo {
 }
 
 export interface DatosBase {
-  deudor: string | null;
-  /** CIF/DNI/NIE válido o, si no lo hay, el publicado con el control equivocado. */
-  nif: string | null;
+  deudores: string[];
+  /** CIF/DNI/NIE válidos o, si no lo son, tal como se publicaron. */
+  nifs: string[];
 }
 
 export type TipoMarca = 'base' | 'objetivo';
@@ -51,7 +51,7 @@ export function lineasMarcadas(lineas: string[], base: DatosBase, objetivo: Obje
   const res = new Map<number, TipoMarca>();
   lineas.forEach((l, i) => {
     if (objetivo && encaja(objetivo.campo, objetivo.valor, l)) res.set(i, 'objetivo');
-    else if ((base.deudor && encaja('deudor', base.deudor, l)) || (base.nif && encaja('nif', base.nif, l))) res.set(i, 'base');
+    else if (base.deudores.some((d) => encaja('deudor', d, l)) || base.nifs.some((n) => encaja('nif', n, l))) res.set(i, 'base');
   });
   return res;
 }

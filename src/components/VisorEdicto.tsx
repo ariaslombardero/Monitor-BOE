@@ -6,6 +6,7 @@
 import { AlertTriangle, Check, Copy, Download, ExternalLink, FileText, Loader2, X } from 'lucide-react';
 import { memo, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { fechaEs } from '../lib/boe';
+import { deudoresDe } from '../lib/deudores';
 import { textos, type Idioma } from '../lib/i18n';
 import { lineasMarcadas, type DatosBase, type Objetivo, type TipoMarca } from '../lib/trazas';
 import { cn } from '../lib/utils';
@@ -97,7 +98,7 @@ const PaginaPdf = memo(function PaginaPdf({
   }, [pdf, numero, escala]);
 
   // Marcas: cambian al pulsar otro dato, sin volver a dibujar la página
-  const claveBase = `${base.deudor}|${base.nif}`;
+  const claveBase = [...base.deudores, ...base.nifs].join('|');
   const claveObjetivo = objetivo ? `${objetivo.campo}|${objetivo.valor}` : '';
   useEffect(() => {
     let cancelado = false;
@@ -192,7 +193,12 @@ export function VisorEdicto({
   const caja = useRef<HTMLDivElement>(null);
   const saltado = useRef(false);
 
-  const base: DatosBase = { deudor: d?.deudor ?? null, nif: d?.nif ?? d?.nifNoValido ?? null };
+  const deudores = d ? deudoresDe(d) : [];
+  const base: DatosBase = {
+    deudores: deudores.flatMap((x) => x.nombre ?? []),
+    nifs: deudores.flatMap((x) => (x.nif && x.control !== 'parcial' ? x.nif : [])),
+  };
+  const conBase = base.deudores.length + base.nifs.length > 0;
 
   useEffect(() => {
     const tecla = (ev: KeyboardEvent) => ev.key === 'Escape' && onCerrar();
@@ -300,10 +306,10 @@ export function VisorEdicto({
 
         {/* Leyenda de las marcas */}
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-700">
-          {(base.deudor || base.nif) && (
+          {conBase && (
             <span className="flex items-center gap-1.5">
               <span className="w-3 h-3 rounded-sm bg-yellow-300/70 ring-1 ring-yellow-500/60" aria-hidden />
-              {T.visorLeyendaBase}
+              {deudores.length > 1 ? T.visorLeyendaBaseVarios : T.visorLeyendaBase}
             </span>
           )}
           {objetivo && etiquetaObjetivo && (
@@ -318,7 +324,7 @@ export function VisorEdicto({
           </span>
         </div>
         {completas && objetivo && !hayObjetivo && <p className="text-xs text-orange-700">{T.visorObjetivoNoEncontrado(objetivo.valor)}</p>}
-        {completas && !objetivo && !hayBase && (base.deudor || base.nif) && <p className="text-xs text-orange-700">{T.visorSinMarca}</p>}
+        {completas && !objetivo && !hayBase && conBase && <p className="text-xs text-orange-700">{T.visorSinMarca}</p>}
       </div>
 
       <div ref={caja} className="relative flex-1 overflow-auto p-4">

@@ -16,7 +16,7 @@ const LINEAS = [
   'concurso de Dña. MARÍA PROBA',
   'EXEMPLO, con DNI 12345678Z.',
 ];
-const BASE = { deudor: 'MARIA PROBA EXEMPLO', nif: '12345678Z' };
+const BASE = { deudores: ['MARIA PROBA EXEMPLO'], nifs: ['12345678Z'] };
 const marcas = (o: Parameters<typeof lineasMarcadas>[2]) => Object.fromEntries(lineasMarcadas(LINEAS, BASE, o));
 
 describe('marcas del PDF', () => {
@@ -31,7 +31,13 @@ describe('marcas del PDF', () => {
     expect(marcas({ campo: 'objeto', valor: 'Notificación' })[7]).toBe('objetivo');
     expect(marcas({ campo: 'nif', valor: '12345678Z' })).toMatchObject({ 9: 'objetivo', 11: 'objetivo', 10: 'base' });
   });
+  it('con dos deudores marca a los dos, y en naranja solo el pulsado', () => {
+    const lineas = ['concurso de Xoán Ficticio Vilar con', 'NIE X1234567L y María Exemplo Rivas,', 'DNI: 00000000T, con domicilio', 'en A Coruña'];
+    const base = { deudores: ['Xoán Ficticio Vilar', 'María Exemplo Rivas'], nifs: ['X1234567L', '00000000T'] };
+    expect(Object.fromEntries(lineasMarcadas(lineas, base, null))).toEqual({ 0: 'base', 1: 'base', 2: 'base' });
+    expect(Object.fromEntries(lineasMarcadas(lineas, base, { campo: 'nif', valor: '00000000T' }))).toEqual({ 0: 'base', 1: 'base', 2: 'objetivo' });
+  });
   it('encuentra un CIF/DNI/NIE con la letra equivocada tal como se publicó', () => {
-    expect(lineasMarcadas(['Concursado D. Xoan Ficticio dni. 11111111x'], { deudor: null, nif: '11111111X' }, null).get(0)).toBe('base');
+    expect(lineasMarcadas(['Concursado D. Xoan Ficticio dni. 11111111x'], { deudores: [], nifs: ['11111111X'] }, null).get(0)).toBe('base');
   });
 });

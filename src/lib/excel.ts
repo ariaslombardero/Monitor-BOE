@@ -1,7 +1,7 @@
 // Excel y JSON de los resultados, generados en el navegador. Llevan más campos que el TXT (provincia, órgano,
 // referencia, resolución y objeto de la publicación tal como figuran en el edicto, coincidencias con la lista).
 import { fechaEs, type DetalleEdicto, type EdictoIndice } from './boe.js';
-import { textoNif } from './txt.js';
+import { textoDeudor, textoNif } from './deudores.js';
 import type { Coincidencia } from './vigilancia.js';
 
 export interface FilaResultado {
@@ -35,7 +35,7 @@ export function filasTabla(filas: FilaResultado[]): string[][] {
     i.provincia ?? d?.provincia ?? '',
     i.organo ?? '',
     i.titulo,
-    d?.deudor ?? '',
+    textoDeudor(d) ?? '',
     textoNif(d) ?? '',
     d?.numero_concurso ?? '',
     d?.fecha_auto ?? '',

@@ -1,6 +1,7 @@
 // Cruce opcional con la lista de deudores. La lista se pega o se importa, se guarda solo en este navegador
 // (localStorage) y nunca se envía a ningún servidor: el cruce se hace aquí, con los datos ya descargados.
-import type { DetalleEdicto } from './boe.js';
+import type { DetalleEdicto, Deudor } from './boe.js';
+import { deudoresDe } from './deudores.js';
 import { buscarNifs, claveNif, esNifValido, sinControl } from './nif.js';
 
 export interface Vigilado {
@@ -108,7 +109,7 @@ export function encajaParcial(parcial: string, nif: string): boolean {
   return visibles >= 3;
 }
 
-type DatosCruce = Pick<DetalleEdicto, 'nifs' | 'nifNoValido' | 'nifParcial' | 'deudor' | 'informacion_adicional' | 'destinatarios'>;
+type DatosCruce = Pick<DetalleEdicto, 'nifs' | 'nifNoValido' | 'nifParcial' | 'deudor' | 'informacion_adicional' | 'destinatarios'> & { nif?: string | null; deudores?: Deudor[] };
 
 /** Índice de la lista para cruzar rápido muchos edictos. */
 export function prepararLista(lista: Vigilado[]) {
@@ -140,16 +141,17 @@ export function cruzar(d: DatosCruce, l: ListaPreparada): Coincidencia[] {
     const v = l.porNif.get(n);
     if (v) anotar('nif', v);
   }
-  if (d.nifNoValido) {
-    const v = l.porNumero.get(sinControl(d.nifNoValido));
+  const deudores = deudoresDe({ ...d, nif: d.nif ?? null });
+  for (const { nif, control } of deudores) {
+    const v = nif && control === 'no_valido' ? l.porNumero.get(sinControl(nif)) : undefined;
     if (v) anotar('nif_numero', v);
   }
-  if (d.nifParcial) for (const v of l.lista) if (v.nif && encajaParcial(d.nifParcial, v.nif)) anotar('nif_parcial', v);
+  for (const { nif, control } of deudores) if (nif && control === 'parcial') for (const v of l.lista) if (v.nif && encajaParcial(nif, v.nif)) anotar('nif_parcial', v);
   if (l.conNombre.length) {
-    const deudor = d.deudor ? palabras(d.deudor) : null;
+    const nombres = deudores.flatMap((x) => (x.nombre ? palabras(x.nombre) : []));
     const texto = listaPalabras(`${d.informacion_adicional} ${d.destinatarios ?? ''}`);
     for (const { v, palabras: p, lista: nombre } of l.conNombre) {
-      if ((deudor && deudor === p) || nombreEnTexto(nombre, texto)) anotar('nombre', v);
+      if (nombres.includes(p) || nombreEnTexto(nombre, texto)) anotar('nombre', v);
     }
   }
   return res;

@@ -45,7 +45,7 @@ Si el título de un edicto apunta a una ciudad gallega pero el BOE lo agrupa en 
 
 | Opción | Qué consulta |
 |---|---|
-| **Último publicado** (por defecto) | El último suplemento del Tablón Edictal Judicial Único publicado por el BOE. Si hoy todavía no hay suplemento, el del último día que lo hubo. |
+| **Último publicado** (por defecto) | El último suplemento del Tablón Edictal Judicial Único publicado por el BOE. Si hoy todavía no hay suplemento, el del último día que lo hubo. Si el último no tiene edictos del ámbito elegido (en Galicia pasa casi todos los sábados), la aplicación retrocede hasta el último día que los tenga, lo dice en los resultados y enseña qué días ha leído. |
 | **Un día** | Un día concreto de los últimos 4 meses. |
 | **Desde – hasta** | Varios días seguidos, hasta un mes (31 días). |
 | **Desde mi última consulta** | Del día siguiente al último suplemento consultado en este navegador hasta hoy. Debajo dice qué días va a consultar. Si nunca se buscó en este navegador, busca el último publicado. |
@@ -57,6 +57,10 @@ Si el título de un edicto apunta a una ciudad gallega pero el BOE lo agrupa en 
 ### Buscar y cancelar
 
 **Buscar edictos** baja la página hasta los resultados, que aparecen según llegan. Mientras busca, el botón **Cancelar** detiene la búsqueda. Si cancela, la aplicación avisa de cuántos edictos se han leído: los demás salen sin datos en las descargas.
+
+### Empezar otra búsqueda
+
+**Nueva búsqueda**, en la barra de resultados, vacía la pantalla y vuelve arriba: quita los resultados y los filtros, cierra el PDF y deja **Último publicado** con el mismo ámbito. Si la búsqueda había terminado, queda en el **Historial** (apartado 8). También puede cambiar el ámbito o las fechas y pulsar **Buscar edictos** sin vaciar antes.
 
 ---
 
@@ -83,6 +87,16 @@ La casilla **«Buscar en los resultados»** filtra por cualquier texto del edict
 
 Con un filtro activo (un día, un texto o **Solo coincidencias**), la barra dice **«Se muestran 9 de 115»** y el botón **Quitar filtros** vuelve a mostrarlo todo.
 
+### Las páginas
+
+Con más de 20 edictos, los resultados se reparten en páginas de 20:
+
+- **Al final de la lista** están los números de página: pulse uno para ir a él, o **Anterior** y **Siguiente**. La página en la que está sale en oscuro. Si hay muchas, se ven la primera, la última y las cercanas («1 … 4 5 6 … 24»).
+- **En la barra de arriba**, siempre a la vista, las flechas pasan de página y el número abre una lista para ir a cualquiera («3 de 24»).
+- Encima de la primera tarjeta se lee qué edictos se ven («Edictos 41–60 de 480»).
+- **Las descargas, los filtros y «Buscar en los resultados» abarcan todas las páginas**, no solo la que se ve.
+- Al cambiar de página se cierra el PDF que estuviera abierto, para no leerlo junto a las tarjetas de otros deudores.
+
 ### Orden
 
 Los edictos van en el orden en que los publica el BOE, día a día. Si usa **Mi lista**, los que coinciden van primero.
@@ -93,30 +107,33 @@ Los edictos van en el orden en que los publica el BOE, día a día. Si usa **Mi 
 
 De arriba abajo:
 
-- **Etiquetas**: la provincia, la resolución procesal y el objeto de la publicación edictal tal como figuran en el edicto (por ejemplo, «Auto · Notificación»), y **Nuevo** si el edicto no estaba en su búsqueda anterior.
-- **Fecha del BOE, referencia (BOE-J-…) y CVE**, cuando ya se ha leído.
-- **Título**, igual que en el BOE («A CORUÑA. Edicto de 3 de diciembre de 2026 en procedimiento concursal número 9001/2026.»), y debajo el órgano judicial.
-- **Deudor, CIF/DNI/NIE, Nº concurso y Fecha auto**, los mismos datos del informe de siempre. Si la resolución no es un auto, la fecha dice cuál es («Fecha providencia»).
-- **Información adicional**, siempre visible: es con lo que se comprueba el caso. Si es larga, **Seguir leyendo** la muestra entera. El CIF/DNI/NIE y el texto buscado van resaltados.
-- **Botones**: **Ver PDF firmado** (apartado 5), **Ver el edicto completo**, **Copiar** y **Ver en el BOE**.
+- **Título**, igual que en el BOE («A CORUÑA. Edicto de 3 de diciembre de 2026 en procedimiento concursal número 9001/2026.»), con **Nuevo** si el edicto no estaba en su búsqueda anterior, y debajo el órgano judicial.
+- **Resolución procesal y objeto de la publicación edictal**, tal como figuran en el edicto (por ejemplo, «Auto» y «Notificación»); la provincia; la **fecha del BOE**, la **referencia** (BOE-J-…) y el **CVE**, cuando ya se ha leído.
+- **Deudor, CIF/DNI/NIE, Nº concurso y Fecha auto**, los mismos datos del informe de siempre. Si la resolución no es un auto, la fecha dice cuál es («Fecha providencia»). Cada dato es un botón con dos partes: la **lupa** lo busca en el PDF firmado (apartado 5) y el **icono gris** lo copia. Si el concurso es de varias personas o empresas, aparecen todas, cada una con su CIF/DNI/NIE.
+- **Información adicional**, siempre visible: es con lo que se comprueba el caso. Si es larga, **Seguir leyendo** la muestra entera. Para leerla mejor, la aplicación separa los puntos numerados, los importes y los párrafos, sin cambiar las palabras del juzgado. El CIF/DNI/NIE y el texto buscado van resaltados; los deudores, los importes y los plazos en días, en negrita; las direcciones web se pueden pulsar.
+- **El resto del edicto**, al lado de la información adicional: órgano judicial, procedimiento, resolución procesal y, si los hay, destinatarios.
+- **Botones**: **Ver PDF firmado** (apartado 5), **Copiar** y **Ver en el BOE**; en una pantalla estrecha, también **Ver el edicto completo**.
 
 ### Cómo se obtienen el deudor y el CIF/DNI/NIE
 
 El BOE no los publica en campos separados: la aplicación los busca en el texto del edicto.
 
 - El **deudor** sale de «Identificación del concursado», de frases como «concurso de D./Dña./la mercantil …» o del apartado DESTINATARIOS.
+- **Varios deudores**: en el concurso de un matrimonio o de varias sociedades se recogen todos, y a cada uno se le pone el CIF/DNI/NIE que el edicto da con su nombre. Si el edicto no da el de alguno, sale «—».
 - El **CIF/DNI/NIE** solo se da si su letra o carácter de control es correcto. Se descarta el del administrador concursal cuando el texto lo presenta como tal.
 - **Si no se detecta**, la tarjeta dice «no detectado: ver la información adicional» y el TXT, «(ver texto completo del edicto)».
 - **CIF/DNI/NIE parcial**: algunos juzgados publican el DNI con cifras tapadas («12XXXX78Z»). Se muestra como «parcial».
 - **Letra de control equivocada**: si el edicto publica un CIF/DNI/NIE cuya letra no corresponde al número, se muestra en ámbar con el aviso «La letra no corresponde al número: compruébelo en el PDF». **No se corrige**, porque el error puede estar en la letra o en el número. En el TXT sale como «11111111X (letra de control no válida)».
 
-### Ver el edicto completo
+### El resto del edicto
 
-Despliega los demás apartados del edicto tal como los publica el BOE: ÓRGANO JUDICIAL, PROCEDIMIENTO, RESOLUCIÓN PROCESAL y, si los hay, DESTINATARIOS. La información adicional ya está arriba.
+La tarjeta muestra el edicto entero, sin cambiar sus palabras. En una pantalla ancha, ÓRGANO JUDICIAL, PROCEDIMIENTO y RESOLUCIÓN PROCESAL están a la derecha de la información adicional, y DESTINATARIOS, si los hay, debajo de ella. En el móvil o en una ventana estrecha se abren con **Ver el edicto completo**.
 
 ### Copiar
 
-Copia al portapapeles el título, el enlace, el deudor, el CIF/DNI/NIE, el número de concurso y la información adicional, para pegarlos en un correo o una nota.
+**Un solo dato.** El icono gris que hay a la derecha del deudor, el CIF/DNI/NIE, el número y la fecha copia solo ese dato, listo para pegarlo en su base de datos. El CIF/DNI/NIE se copia sin puntos ni guiones («12345678Z»). Al copiar, el icono cambia un momento a una marca verde con el aviso «Copiado».
+
+**El edicto.** El botón **Copiar**, al pie de la tarjeta, copia al portapapeles el título, el enlace, los deudores con su CIF/DNI/NIE, el número de concurso y la información adicional, para pegarlos en un correo o una nota.
 
 ---
 
@@ -126,15 +143,15 @@ Copia al portapapeles el título, el enlace, el deudor, el CIF/DNI/NIE, el núme
 
 **Ver PDF firmado** abre el PDF firmado que publica el BOE, que es el documento oficial del edicto:
 
-- En una pantalla ancha ocupa la **mitad derecha** y los resultados siguen a la izquierda, para comparar. La tarjeta abierta se recuadra en naranja.
+- En una pantalla ancha ocupa la **mitad derecha** y los resultados siguen a la izquierda, para comparar. Cada mitad tiene su propia barra de desplazamiento. La tarjeta abierta se recuadra en naranja.
 - En el móvil ocupa toda la pantalla.
-- En **amarillo**, las líneas con el deudor o su CIF/DNI/NIE.
+- En **amarillo**, las líneas con los deudores o sus CIF/DNI/NIE.
 - Arriba, la fecha, la referencia, el **CVE** con un botón para copiarlo, **PDF** para descargarlo y **BOE** para abrirlo en el BOE.
 - Se cierra con la **X** o con Escape.
 
 ### Ver dónde lo dice el PDF
 
-Los datos de la tarjeta que van **subrayados con puntos** (deudor, CIF/DNI/NIE, número, fecha, resolución y objeto) se pueden pulsar. Al pulsar uno, el visor marca en **naranja** las líneas del PDF donde aparece y baja hasta la primera. La leyenda del visor dice qué se ha pulsado («Dónde dice «Nº concurso: 9001/2026»»). Si no lo encuentra en el PDF, lo dice para que lo busque a mano.
+Los datos de la tarjeta que llevan una **lupa** (deudor, CIF/DNI/NIE, número, fecha, resolución y objeto) se pueden pulsar. Al pulsar uno, el visor marca en **naranja** las líneas del PDF donde aparece y baja hasta la primera. La leyenda del visor dice qué se ha pulsado («Dónde dice «Nº concurso: 9001/2026»»). Si no lo encuentra en el PDF, lo dice para que lo busque a mano.
 
 ### El CVE
 
@@ -185,6 +202,7 @@ Las descargas recogen **lo que se ve**. Si hay un filtro, el botón principal lo
 
 - Se llama igual que antes: `boe_concursal_report_AAAAMMDD_HHMMSS.txt`.
 - Tiene el mismo formato: una cabecera con la fecha de extracción, la fecha del tablón («del 04/12/2026 al 14/12/2026» si son varios días), el número de documentos y el tiempo, y un bloque «DOCUMENTO 001» por edicto con título, enlace, deudor, CIF/DNI/NIE, número de concurso, fecha del auto y la **información adicional completa**.
+- Si un edicto tiene varios deudores, van en el mismo campo separados por «; », y sus CIF/DNI/NIE igual y en el mismo orden: «Deudor: ANA PROBA; XOÁN FICTICIO» y «Cif dni nie: 00000000T; 11111111H». El Excel los pone de la misma forma.
 - Lo que no se ha podido detectar dice «(ver texto completo del edicto)».
 
 ### El menú «Más»
@@ -229,7 +247,7 @@ La aplicación también recuerda qué edictos ha visto, para marcar como **Nuevo
 
 1. Busque su nombre o su CIF/DNI/NIE en **Buscar en los resultados**, o cárguelo en **Mi lista**.
 2. Lea la **información adicional**: dice qué ha resuelto el juzgado (declaración, conclusión, exoneración…) y los plazos.
-3. Pulse el **CIF/DNI/NIE** subrayado: el visor marca en naranja dónde lo dice el PDF firmado.
+3. Pulse el **CIF/DNI/NIE** (la parte de la lupa): el visor marca en naranja dónde lo dice el PDF firmado.
 4. Descargue el PDF desde el visor y anote el **CVE**, o genere el **Informe en PDF** con el filtro puesto: lleva el CVE y el enlace de cada edicto.
 
 ### Revisar solo un día de una búsqueda larga
@@ -241,7 +259,7 @@ La aplicación también recuerda qué edictos ha visto, para marcar como **Nuevo
 ### Primera vez (sin conocimientos previos)
 
 1. Lea la **Guía de uso** (botón negro de la bienvenida) y el [apartado 11](#11-glosario) de este manual.
-2. Pulse **Buscar edictos** sin cambiar nada: verá los edictos concursales de Galicia del último suplemento publicado.
+2. Pulse **Buscar edictos** sin cambiar nada: verá los edictos concursales de Galicia del último suplemento publicado o, si no los tiene, del último día que los tuvo.
 3. Lea la información adicional de una tarjeta y pulse **Ver PDF firmado** para ver el documento oficial.
 
 ---
@@ -253,6 +271,7 @@ La aplicación también recuerda qué edictos ha visto, para marcar como **Nuevo
 | «sin suplemento del Tablón Edictal Judicial Único» | Ese día el BOE no publicó suplemento. | Nada; si no hay ningún día con suplemento, pruebe **Último publicado**. |
 | «más de 4 meses: ya no es libremente accesible» | La fecha es anterior al plazo de acceso libre. | Busque el edicto en el BOE con su CVE. |
 | «No se encontraron documentos concursales que coincidan con los criterios de búsqueda.» | Hubo suplemento, pero sin edictos concursales en el ámbito elegido. | Nada, o amplíe el ámbito. |
+| «El último suplemento, el del…, no tiene edictos concursales en el ámbito elegido… Se muestran los del…» | Con **Último publicado**, el suplemento más reciente no tenía edictos del ámbito y se ha retrocedido hasta un día que sí. | Nada. Las descargas indican el periodo leído, incluido el día sin edictos. |
 | «No se pudo leer este edicto. Ábralo en el BOE.» | El BOE no lo sirvió en ese momento. | Vuelva a buscar, o use **Ver en el BOE**. |
 | «Búsqueda cancelada…» | Se pulsó **Cancelar** antes de terminar. | Vuelva a buscar para completarla. |
 | «Revisar el ámbito…» | El título apunta a Galicia, pero el BOE lo agrupa en otra provincia. | Compruebe el órgano judicial del edicto. |
