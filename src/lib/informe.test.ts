@@ -21,6 +21,7 @@ const detalle = {
   id: indice.id,
   texto_completo: '',
   informacion_adicional: 'Concurso de D. Xoan Ficticio | con DNI 11111111X y *otros*.',
+  deudores: [{ nombre: 'XOAN FICTICIO', nif: '11111111X', control: 'no_valido' }],
   deudor: 'XOAN FICTICIO',
   nif: null,
   nifNoValido: '11111111X',
