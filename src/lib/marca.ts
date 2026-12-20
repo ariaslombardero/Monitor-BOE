@@ -7,6 +7,11 @@ export const OSCURO = '0F172A';
 export const GRIS = '64748B';
 export const ROSA_SUAVE = 'F5CDD2'; // texto secundario sobre la banda roja
 
+/** Etiqueta de las filas de aviso de las tablas, igual en los dos idiomas, y su fondo naranja claro. */
+export const FILA_AVISO = 'Aviso';
+export const FONDO_AVISO = 'FFEDD5';
+export const TEXTO_AVISO = '7C2D12';
+
 export interface Logo {
   bytes: Uint8Array;
   /** Alto / ancho. */

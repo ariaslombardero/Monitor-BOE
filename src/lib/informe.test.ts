@@ -1,7 +1,7 @@
 import { marked } from 'marked';
 import { describe, expect, it } from 'vitest';
 import type { DetalleEdicto, EdictoIndice } from './boe';
-import { escapar, informeMarkdown } from './informe';
+import { escapar, informeMarkdown, type DatosInforme } from './informe';
 
 // Datos inventados
 const indice: EdictoIndice = {
@@ -38,7 +38,7 @@ const detalle = {
   destinatarios: null,
 } satisfies DetalleEdicto;
 
-const md = informeMarkdown({
+const base: DatosInforme = {
   idioma: 'castellano',
   ambito: 'Galicia',
   dias: [
@@ -52,19 +52,34 @@ const md = informeMarkdown({
   filtro: { dia: '2026-12-04', texto: '', soloCoincidencias: false },
   extraccion: new Date(2026, 11, 14, 9, 30),
   cves: {},
-});
+};
+const md = informeMarkdown(base);
+
+const conDudas = informeMarkdown({ ...base, filas: [{ indice, detalle: { ...detalle, dudas: ['otro_deudor'] } }, { indice, detalle: null }] });
 
 describe('informe de la búsqueda', () => {
   it('dice el filtro, los suplementos y los avisos', () => {
     expect(md).toContain('| Filtro aplicado | solo el 04/12/2026 |');
     expect(md).toContain('1 de 9 encontrados (Galicia)');
     expect(md).toContain('| [06/12/2026](https://www.boe.es/boe_j/dias/2026/12/06/index.php?l=J) | sin suplemento');
+    expect(md).toContain('- Los datos se extraen de forma automática y pueden estar equivocados');
+    expect(md).toContain('- Solo se incluye 1 de los 9 edictos encontrados');
     expect(md).toContain('letra o el carácter de control equivocados');
     expect(md).toContain('No se ha podido leer el CVE del PDF firmado:** BOE-J-2026-900001');
   });
   it('da cada edicto con su enlace al PDF firmado y el CIF/DNI/NIE avisado', () => {
     expect(md).toContain('11111111X (letra de control no válida)');
     expect(md).toContain('[https://www.boe.es/boe\\_j/dias/2026/12/04/edi.php?id=BOE-J-2026-900001](https://www.boe.es/boe_j/dias/2026/12/04/edi.php?id=BOE-J-2026-900001)');
+  });
+  it('no da el deudor ni el número si son dudosos, y lo avisa antes; también avisa del edicto que no se ha leído', () => {
+    expect(conDudas).toContain('| Aviso | **Lea el edicto completo antes de usar estos datos. Puede haber más de un deudor');
+    expect(conDudas).toMatch(/\| Aviso \|.*\n\| Resolución y objeto \|.*\n\| Deudor \| \(ver texto completo del edicto\) \|\n\| CIF\/DNI\/NIE \| \(ver texto completo del edicto\) \|/);
+    expect(conDudas).toContain('| Aviso | **No se ha podido leer este edicto. Ábralo en el BOE.** |');
+  });
+  it('pone el texto completo por apartados, una línea por dato', () => {
+    const apartados = [{ titulo: 'PROCEDIMIENTO', lineas: ['Concursal', '1. Número: 9001/2026'] }];
+    const con = informeMarkdown({ ...base, filas: [{ indice, detalle: { ...detalle, apartados } }] });
+    expect(con).toContain('**TEXTO COMPLETO DEL EDICTO**\n\n**PROCEDIMIENTO:**\n\n- Concursal\n- 1\\. Número: 9001/2026');
   });
   it('no rompe las tablas ni da formato a lo que escribe el juzgado', () => {
     const tablas = (marked.lexer(md) as any[]).filter((t) => t.type === 'table');

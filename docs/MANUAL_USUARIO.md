@@ -48,7 +48,7 @@ Si el título de un edicto apunta a una ciudad gallega pero el BOE lo agrupa en 
 | **Último publicado** (por defecto) | El último suplemento del Tablón Edictal Judicial Único publicado por el BOE. Si hoy todavía no hay suplemento, el del último día que lo hubo. Si el último no tiene edictos del ámbito elegido (en Galicia pasa casi todos los sábados), la aplicación retrocede hasta el último día que los tenga, lo dice en los resultados y enseña qué días ha leído. |
 | **Un día** | Un día concreto de los últimos 4 meses. |
 | **Desde – hasta** | Varios días seguidos, hasta un mes (31 días). |
-| **Desde mi última consulta** | Del día siguiente al último suplemento consultado en este navegador hasta hoy. Debajo dice qué días va a consultar. Si nunca se buscó en este navegador, busca el último publicado. |
+| **Desde mi última consulta** | Del día siguiente al último suplemento consultado en este navegador hasta hoy. Debajo dice qué días va a consultar. Si un día no se pudo leer, o la búsqueda se canceló, vuelve a pedirlo la próxima vez. Si nunca se buscó en este navegador, busca el último publicado. |
 
 **El límite de 4 meses.** El BOE ofrece libremente los edictos del Tablón durante 4 meses. Si elige una fecha anterior, la aplicación lo avisa y no deja buscar: esos edictos solo se consultan en el BOE con su código de verificación electrónica (CVE, apartado 5).
 
@@ -71,6 +71,8 @@ Si el título de un edicto apunta a una ciudad gallega pero el BOE lo agrupa en 
 - **«115 edictos encontrados (Galicia) de 2903 edictos concursales totales»**: los del ámbito y, para comparar, todos los concursales de esas fechas en España.
 - El tiempo que ha tardado y, mientras busca, la barra **«Leídos 21 de 115»**.
 - Si usa **Mi lista**, cuántos coinciden con ella.
+- Cuántos edictos **hay que leer completos**, con la casilla para ver solo esos, y cuántos van **sin CIF/DNI/NIE completo** (apartado 4).
+- Un aviso en rojo si **puede que el BOE haya cambiado el formato** de los edictos. No use esos datos sin comprobarlos uno a uno y avise al responsable de la aplicación.
 - Avisos en ámbar, solo cuando hacen falta: búsqueda cancelada, o edictos que el BOE no ha servido en ese momento («No se pudieron leer 2 edictos en el BOE…»). En ese caso, vuelva a buscar.
 
 ### Los días
@@ -121,9 +123,15 @@ El BOE no los publica en campos separados: la aplicación los busca en el texto 
 - El **deudor** sale de «Identificación del concursado», de frases como «concurso de D./Dña./la mercantil …» o del apartado DESTINATARIOS.
 - **Varios deudores**: en el concurso de un matrimonio o de varias sociedades se recogen todos, y a cada uno se le pone el CIF/DNI/NIE que el edicto da con su nombre. Si el edicto no da el de alguno, sale «—».
 - El **CIF/DNI/NIE** solo se da si su letra o carácter de control es correcto. Se descarta el del administrador concursal cuando el texto lo presenta como tal.
-- **Si no se detecta**, la tarjeta dice «no detectado: ver la información adicional» y el TXT, «(ver texto completo del edicto)».
+- **Edictos que hay que leer completos**: la tarjeta avisa en naranja, «Lea el edicto completo antes de usar estos datos», y dice el motivo. Encima de los resultados se indica cuántos hay y **Solo los que hay que leer completos** los deja solos en la lista. Los motivos pueden ser dos:
+  - **Los datos son dudosos**: no se detecta el nombre del deudor, puede haber más de uno, hay un CIF/DNI/NIE que no se sabe de quién es, DESTINATARIOS nombra a otra persona o empresa, o la letra o el carácter de control no corresponde al número. Junto a «Deudor» y «CIF/DNI/NIE» aparece la marca **dudoso** y en las descargas esos datos salen como «(ver texto completo del edicto)», para que nadie copie un dato equivocado.
+  - **La información adicional no basta**: no existe, o no da el nombre o el número del deudor, que están en otro apartado.
+- **La detección puede fallar también sin aviso**: compruebe siempre los datos en el edicto antes de pasarlos a su base.
+- **Sin número**: si hay nombre pero falta un CIF/DNI/NIE completo, la tarjeta y las descargas lo avisan: «Sin CIF/DNI/NIE completo. Búsquelo por el nombre y confirme que es la misma persona o empresa». Dos personas pueden llamarse igual: antes de anotarlo, compare el domicilio u otro dato del edicto.
+- **Otro número del mismo deudor**: si el edicto da también, por ejemplo, su NIE anterior («NIF 00000000T (antes NIE X0000000T)»), la tarjeta y las descargas lo avisan con ese número. Búsquelo por los dos: en su base puede figurar con cualquiera de ellos.
+- **Si no se detecta**, la tarjeta dice «no detectado: lea el edicto completo» y el TXT, «(ver texto completo del edicto)».
 - **CIF/DNI/NIE parcial**: algunos juzgados publican el DNI con cifras tapadas («12XXXX78Z»). Se muestra como «parcial».
-- **Letra de control equivocada**: si el edicto publica un CIF/DNI/NIE cuya letra no corresponde al número, se muestra en ámbar con el aviso «La letra no corresponde al número: compruébelo en el PDF». **No se corrige**, porque el error puede estar en la letra o en el número. En el TXT sale como «11111111X (letra de control no válida)».
+- **Letra de control equivocada**: si el edicto publica un CIF/DNI/NIE cuya letra no corresponde al número, se muestra en ámbar con el aviso «La letra no corresponde al número: compruébelo en el PDF». **No se corrige**, porque el error puede estar en la letra o en el número. En el TXT y en el Excel sale «(ver texto completo del edicto)», y el número se lee en la información adicional tal como lo publica el juzgado.
 
 ### El resto del edicto
 
@@ -131,9 +139,9 @@ La tarjeta muestra el edicto entero, sin cambiar sus palabras. Va en el orden en
 
 ### Copiar
 
-**Un solo dato.** El icono gris que hay a la derecha del deudor, el CIF/DNI/NIE, el número y la fecha copia solo ese dato, listo para pegarlo en su base de datos. El CIF/DNI/NIE se copia sin puntos ni guiones («12345678Z»). Al copiar, el icono cambia un momento a una marca verde con el aviso «Copiado».
+**Un solo dato.** El icono gris que hay a la derecha del deudor, el CIF/DNI/NIE, el número y la fecha copia solo ese dato, listo para pegarlo en su base de datos. Si lleva la marca **dudoso**, lea antes el edicto. El CIF/DNI/NIE se copia sin puntos ni guiones («12345678Z»). Al copiar, el icono cambia un momento a una marca verde con el aviso «Copiado».
 
-**El edicto.** El botón **Copiar**, al pie de la tarjeta, copia al portapapeles el título, el enlace, los deudores con su CIF/DNI/NIE, el número de concurso y la información adicional, para pegarlos en un correo o una nota.
+**El edicto.** El botón **Copiar**, al pie de la tarjeta, copia al portapapeles el título, el enlace, los deudores con su CIF/DNI/NIE, el número de concurso, los avisos y la información adicional, para pegarlos en un correo o una nota.
 
 ---
 
@@ -202,18 +210,40 @@ Las descargas recogen **lo que se ve**. Si hay un filtro, el botón principal lo
 
 - Se llama igual que antes: `boe_concursal_report_AAAAMMDD_HHMMSS.txt`.
 - Tiene el mismo formato: una cabecera con la fecha de extracción, la fecha del tablón («del 04/12/2026 al 14/12/2026» si son varios días), el número de documentos y el tiempo, y un bloque «DOCUMENTO 001» por edicto con título, enlace, deudor, CIF/DNI/NIE, número de concurso, fecha del auto y la **información adicional completa**.
+- Si la información adicional **no basta para identificar al deudor**, debajo va el edicto entero. Pasa en uno de cada diez edictos de Galicia: no hay información adicional, el nombre o el número están en otro apartado, o los datos son dudosos.
+- Los **avisos** son líneas que empiezan por **«⚠️ AVISO:»**; búsquelas con esa palabra. En la cabecera van los de todo el fichero: cuántos edictos hay que leer completos, cuántos no traen el número y, si no está todo, por qué (un filtro, un día que no se pudo consultar o una búsqueda cancelada). En cada edicto van justo debajo de sus datos:
+
+  ```
+  📋 Deudor: ANA PROBA SOUTO
+  📋 Cif dni nie: (ver texto completo del edicto)
+  📋 Numero concurso: 9001/2026
+  📋 Fecha auto: 25/11/2026
+  ⚠️ AVISO: lea el edicto completo antes de usar estos datos. No trae el apartado de información adicional.
+  ⚠️ AVISO: sin CIF/DNI/NIE completo. Búsquelo por el nombre y confirme que es la misma persona o empresa.
+
+  📝 INFORMACIÓN ADICIONAL:
+  (El edicto no trae este apartado: lea el texto completo, debajo.)
+
+  📝 TEXTO COMPLETO DEL EDICTO:
+  ÓRGANO JUDICIAL:
+  …
+  ```
+
 - Si un edicto tiene varios deudores, van en el mismo campo separados por «; », y sus CIF/DNI/NIE igual y en el mismo orden: «Deudor: ANA PROBA; XOÁN FICTICIO» y «Cif dni nie: 00000000T; 11111111H». El Excel los pone de la misma forma.
-- Lo que no se ha podido detectar dice «(ver texto completo del edicto)».
+- Si el BOE no ha servido un edicto, su bloque dice «⚠️ AVISO: no se ha podido leer este edicto. Ábralo en el BOE».
+- Lo que no se ha podido detectar, o es dudoso, dice «(ver texto completo del edicto)».
 
 ### El menú «Más»
 
+Todas las descargas llevan los mismos avisos que la pantalla.
+
 | Opción | Para qué |
 |---|---|
-| **Informe en PDF** | La búsqueda, los suplementos consultados con su enlace al BOE, los avisos y cada edicto con su referencia, su CVE, el enlace al PDF firmado y la información adicional. Para el expediente. |
+| **Informe en PDF** | La búsqueda, los suplementos consultados con su enlace al BOE, los avisos y cada edicto con su referencia, su CVE, el enlace al PDF firmado y la información adicional. En cada edicto, la fila **Aviso** va antes del deudor. Para el expediente. |
 | **Informe en Word** | El mismo informe, para editarlo. |
 | **Informe en Markdown** | El mismo informe en texto con formato, para otras herramientas. |
-| **Excel** | Una fila por edicto, con provincia, órgano, resolución, objeto de la publicación y coincidencias, para filtrar y ordenar. |
-| **JSON** | Los mismos datos para otro programa. |
+| **Excel** | Una fila por edicto, con provincia, órgano, resolución, objeto de la publicación y coincidencias, para filtrar y ordenar. La columna **Avisos**, en naranja, va antes del deudor, y la segunda hoja, «Avisos», lleva los de todo el fichero. |
+| **JSON** | Los mismos datos para otro programa, con los avisos en «avisos». A diferencia de las demás descargas, lleva el deudor detectado aunque sea dudoso: quien lo use debe tener en cuenta «avisos» y «dudas». |
 | **Copiar el TXT** | El TXT al portapapeles, para pegarlo en un correo o en otra aplicación. |
 
 Antes de generar un informe, la aplicación lee los CVE que falten. Si el informe va a tener más de 60 edictos, pregunta antes, porque tendrá muchas páginas.
@@ -236,7 +266,9 @@ La aplicación también recuerda qué edictos ha visto, para marcar como **Nuevo
 
 1. Deje **Galicia** y **Último publicado** y pulse **Buscar edictos**.
 2. Cuando termine, pulse **Descargar TXT**.
-3. Cruce el TXT con la base de deudores como siempre.
+3. Lea primero los avisos de la cabecera: dicen cuántos edictos hay que leer completos y si falta alguno.
+4. Busque a cada deudor en la base de datos **por CIF/DNI/NIE y también por nombre**. Si solo coincide el nombre, confirme que es la misma persona o empresa.
+5. Antes de anotar los datos de un edicto, mire si lleva **«⚠️ AVISO:»** debajo. Si dice que lo lea completo, hágalo: puede haber más de un deudor. En la pantalla, **Solo los que hay que leer completos** los deja solos en la lista.
 
 ### La consulta del lunes, o después de unos días sin consultar
 
@@ -249,6 +281,18 @@ La aplicación también recuerda qué edictos ha visto, para marcar como **Nuevo
 2. Lea la **información adicional**: dice qué ha resuelto el juzgado (declaración, conclusión, exoneración…) y los plazos.
 3. Pulse el **CIF/DNI/NIE** (la parte de la lupa): el visor marca en naranja dónde lo dice el PDF firmado.
 4. Descargue el PDF desde el visor y anote el **CVE**, o genere el **Informe en PDF** con el filtro puesto: lleva el CVE y el enlace de cada edicto.
+
+### El edicto no dice quién es el deudor, o no da su número
+
+1. Lea el edicto completo en la tarjeta y abra el **PDF firmado**.
+2. Si no aparece, consulte el **Registro Público Concursal** (www.publicidadconcursal.es), al que remiten muchos edictos, con el número de concurso y el juzgado.
+3. Si tampoco está ahí, pregunte al juzgado con la referencia del edicto.
+
+No complete los datos con otro edicto solo porque tenga el mismo número de concurso: cada juzgado lleva su numeración y en una misma ciudad el número puede repetirse con deudores distintos.
+
+### La revisión de cada mes
+
+La aplicación no puede avisar de un error que no detecta. Una vez al mes, elija unos 20 edictos al azar, léalos enteros y compruebe que el deudor y el CIF/DNI/NIE de la tarjeta son los correctos. Si encuentra un fallo, comunique la referencia BOE-J al responsable de la aplicación.
 
 ### Revisar solo un día de una búsqueda larga
 
@@ -276,6 +320,12 @@ La aplicación también recuerda qué edictos ha visto, para marcar como **Nuevo
 | «Búsqueda cancelada…» | Se pulsó **Cancelar** antes de terminar. | Vuelva a buscar para completarla. |
 | «Revisar el ámbito…» | El título apunta a Galicia, pero el BOE lo agrupa en otra provincia. | Compruebe el órgano judicial del edicto. |
 | «La letra no corresponde al número…» | El edicto publica un CIF/DNI/NIE con el control equivocado. | Compruébelo en el PDF firmado. |
+| «Lea el edicto completo antes de usar estos datos.» | La aplicación no está segura del deudor o de su CIF/DNI/NIE, o la información adicional no basta para identificarlo. Debajo dice por qué. | Lea el edicto completo. |
+| «Sin CIF/DNI/NIE completo…» | El edicto no da el número de algún deudor, o lo da con cifras tapadas. | Búsquelo por el nombre y confirme que es la misma persona o empresa. |
+| «El edicto da otro número que parece del mismo deudor…» | El edicto trae dos números para el deudor, por ejemplo un NIE anterior. | Búsquelo en su base por los dos. |
+| «Solo se incluyen 9 de los 115 edictos encontrados…» | La descarga se hizo con un filtro puesto. | Si los necesita todos, pulse **Quitar filtros** y descargue otra vez. |
+| «No se han podido consultar todos los días…» | El BOE no respondió para esas fechas, o ya no las ofrece. | Vuelva a buscar esos días. |
+| «Puede que el BOE haya cambiado el formato de los edictos…» | No se reconocen los apartados de muchos edictos, o falta el deudor en muchos más de lo normal. | Compruebe cada edicto en su PDF firmado y avise al responsable de la aplicación. |
 | «el BOE ha cambiado su página» | El índice del BOE ya no tiene la forma esperada. | Avise al responsable de la aplicación. |
 
 ---
@@ -299,6 +349,10 @@ La aplicación también recuerda qué edictos ha visto, para marcar como **Nuevo
 
 - Trabaja con lo que publica el BOE: si el juzgado no publica el CIF/DNI/NIE, o lo publica mal, la aplicación no puede darlo bien.
 - El deudor y el CIF/DNI/NIE se extraen del texto de forma automática. En las pruebas con edictos reales aciertan en más del 95 % de los casos, pero **cualquier dato debe comprobarse en el edicto** antes de actuar.
+- **Puede equivocarse sin avisar.** Compara el deudor con el que nombra DESTINATARIOS, pero muchos edictos no lo nombran ahí y en esos no hay segunda comprobación. Por eso conviene la revisión de cada mes (apartado 9).
+- **En uno de cada cinco edictos falta un CIF/DNI/NIE válido de algún deudor** (343 de los 1.604 de Galicia entre agosto y diciembre de 2026). Un cruce solo por número no los encuentra.
+- **Algunos edictos no dicen quién es el deudor** (14 de esos 1.604). Ahí solo puede avisar.
+- Si el BOE cambia la forma de sus edictos, la aplicación avisa y pone en el TXT todo el texto que haya podido leer, pero hay que adaptarla.
 - Solo llega a los edictos de los últimos 4 meses, que son los que el BOE ofrece libremente.
 - No busca sola ni avisa: cada búsqueda la empieza una persona.
 - Una búsqueda de toda España con muchos días tarda: hay que leer cada edicto en el BOE.

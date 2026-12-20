@@ -10,7 +10,7 @@ export const MESES_ACCESO_LIBRE = 4;
  * Versión de los datos que devuelve la API. Va en la URL de cada petición: al cambiarla tras mejorar el parser o el
  * índice, navegadores y CDN piden de nuevo los edictos en lugar de servir la respuesta antigua guardada.
  */
-export const VERSION_DATOS = '4';
+export const VERSION_DATOS = '8';
 export const MAX_DIAS_RANGO = 31;
 
 export type Fecha = string;
@@ -127,12 +127,32 @@ export interface Deudor {
 }
 
 /** Datos de un edicto ya leído. */
+/**
+ * Por qué conviene leer el edicto antes de usar los datos detectados:
+ * - sin_deudor: no se ha encontrado su nombre.
+ * - otro_deudor: hay un CIF/DNI/NIE que no se sabe de quién es, o el texto habla de varios deudores y solo sale uno.
+ * - no_coincide: DESTINATARIOS nombra a alguien que no está entre los deudores detectados.
+ * - control: la letra o el carácter de control publicados no corresponden al número.
+ * - formato: no se reconocen los apartados del edicto; puede que el BOE haya cambiado su página.
+ */
+export type Duda = 'sin_deudor' | 'otro_deudor' | 'no_coincide' | 'control' | 'formato';
+
+/** Apartado del edicto tal como lo publica el BOE, con una línea por dato o párrafo. */
+export interface ApartadoPublicado {
+  titulo: string;
+  lineas: string[];
+}
+
 export interface DetalleEdicto {
   id: string;
   /** Recorte del edicto desde el título hasta la firma (como la versión 1). */
   texto_completo: string;
   /** El dato clave: lo que se comprueba y lo que va al TXT. */
   informacion_adicional: string;
+  /** El edicto entero, por apartados y en su orden. El primero, «EDICTO», lleva los datos de publicación. */
+  apartados?: ApartadoPublicado[];
+  /** Vacío si los datos detectados no ofrecen dudas. Si las hay, no van al TXT ni al Excel. */
+  dudas?: Duda[];
   /** Todos los deudores detectados, en el orden del edicto. Los campos «deudor» y «nif» son los del primero. */
   deudores: Deudor[];
   /** Deudor detectado o null. */
@@ -141,6 +161,8 @@ export interface DetalleEdicto {
   nif: string | null;
   /** Todos los NIF válidos que aparecen, normalizados. */
   nifs: string[];
+  /** Otros números del mismo deudor: «NIF 00000000T (antes NIE X0000000T)». No está en las respuestas anteriores. */
+  otrosNumeros?: string[];
   /**
    * CIF/DNI/NIE publicado con la letra o el dígito de control equivocados («11111111X»), normalizado, cuando no hay
    * ninguno válido. No se corrige: el error puede estar en la letra o en el número.

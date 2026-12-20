@@ -4,7 +4,7 @@
 import { jsPDF } from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import { marked } from 'marked';
-import { GRIS, OSCURO, ROJO, ROJO_OSCURO, ROSA_SUAVE, logoMencia, textosDocumento, type IdiomaDoc, type Logo } from './marca.js';
+import { FILA_AVISO, FONDO_AVISO, TEXTO_AVISO, GRIS, OSCURO, ROJO, ROJO_OSCURO, ROSA_SUAVE, logoMencia, textosDocumento, type IdiomaDoc, type Logo } from './marca.js';
 
 export interface OpcionesPdf {
   titulo?: string;
@@ -235,6 +235,8 @@ export async function exportToPdf(markdown: string, op: OpcionesPdf = {}): Promi
       }
       y += 6;
     } else if (t.type === 'paragraph') {
+      // Un título en negrita no se queda solo al pie de la página
+      if (t.tokens?.length === 1 && t.tokens[0].type === 'strong') sitio(22);
       escribir(aplicarMarcas(trozosDe(t.tokens ?? [{ type: 'text', text: t.text }])), 9.5);
       y += 2.2;
     } else if (t.type === 'list') {
@@ -255,6 +257,11 @@ export async function exportToPdf(markdown: string, op: OpcionesPdf = {}): Promi
         headStyles: { fillColor: rgb(ROJO_OSCURO), textColor: [255, 255, 255], fontStyle: 'bold' },
         alternateRowStyles: { fillColor: [248, 250, 252] },
         didParseCell: (c: any) => {
+          if (c.section === 'body' && c.row.raw?.[0] === FILA_AVISO) {
+            c.cell.styles.fillColor = rgb(FONDO_AVISO);
+            c.cell.styles.textColor = rgb(TEXTO_AVISO);
+            c.cell.styles.fontStyle = 'bold';
+          }
           if (c.section === 'body' && enlaces[c.row.index]?.[c.column.index]) c.cell.styles.textColor = rgb(ROJO);
         },
         didDrawCell: (c: any) => {

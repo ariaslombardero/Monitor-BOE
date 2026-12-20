@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { EdictoIndice, EstadoDia, Fecha, IndiceDia } from './boe';
-import { leerHastaConEdictos } from './busqueda';
+import { leerHastaConEdictos, ultimaSinFallos } from './busqueda';
 
 const edicto = (fecha: Fecha, provincia: string | null): EdictoIndice => ({
   id: `BOE-J-2026-${provincia}`, fecha, titulo: 'CIUDAD. Edicto de prueba', seccion: null, organo: null, provincia,
@@ -19,6 +19,16 @@ function tablon(ultimo: Fecha, dias: Record<Fecha, (string | null)[] | EstadoDia
   return { leer, pedidos };
 }
 const fechas = (d: IndiceDia[]) => d.map((x) => x.fecha);
+
+describe('«Desde mi última consulta»', () => {
+  const de = (...estados: EstadoDia[]) => estados.map((estado, i) => ({ fecha: `2026-12-1${i}`, estado }));
+  it('no da por visto un día que no se pudo leer, aunque los siguientes sí', () => {
+    expect(ultimaSinFallos(de('ok', 'sin_suplemento', 'ok'))).toBe('2026-12-12');
+    expect(ultimaSinFallos(de('ok', 'error', 'ok'))).toBe('2026-12-10');
+    expect(ultimaSinFallos(de('formato_desconocido', 'ok'))).toBe(null);
+    expect(ultimaSinFallos([...de('ok'), undefined])).toBe('2026-12-10');
+  });
+});
 
 describe('«Último publicado»', () => {
   it('si el último suplemento tiene edictos del ámbito, solo lee ese', async () => {

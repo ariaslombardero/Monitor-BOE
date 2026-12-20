@@ -4,9 +4,10 @@
 // apartado. En el móvil, los apartados van plegados y esos datos se quedan en la cabecera.
 import { AlertTriangle, Check, ChevronDown, Copy, ExternalLink, FileText, Info, Loader2, Sparkles, UserCheck } from 'lucide-react';
 import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { apartados, datoDeLinea, sinInformacionAdicional, type Apartado, type CampoSituado } from '../lib/apartados';
+import { apartados, datoDeLinea, motivosLeer, sinInformacionAdicional, type Apartado, type CampoSituado } from '../lib/apartados';
+import { avisosEdicto, conPalabra, sinNumeroCompleto } from '../lib/avisos';
 import { fechaEs, type DetalleEdicto, type Deudor, type EdictoIndice } from '../lib/boe';
-import { deudoresDe } from '../lib/deudores';
+import { SIN_DATO, datosParaCruce, deudoresDe } from '../lib/deudores';
 import { textos, type Idioma } from '../lib/i18n';
 import { esCif } from '../lib/nif';
 import { ordenar, unirPar, type Bloque } from '../lib/ordenar';
@@ -335,12 +336,17 @@ export const TarjetaEdicto = memo(function TarjetaEdicto({
   const soloPlegado = (enSitio: boolean) => enSitio && (abierto ? 'hidden @max-[28.75rem]:hidden' : '@min-[28.75rem]:hidden');
   const { ref: refInfo, tope } = useLargo(!!d);
   const info = d?.informacion_adicional ?? '';
+  const dudas = d?.dudas ?? [];
+  const motivos = d ? motivosLeer(d, T) : [];
+  /** Deudor y número no van a las descargas: se marcan junto al propio dato, que aquí se puede copiar. */
+  const dudoso = dudas.some((x) => x !== 'control');
+  const cruce = datosParaCruce(d);
   const deudores = useMemo(() => (d ? deudoresDe(d) : []), [d]);
   const nombres = useMemo(() => deudores.flatMap((x) => x.nombre ?? []), [deudores]);
   const varios = deudores.length > 1;
   const coincide = r.coincidencias.length > 0;
   const copiable = d
-    ? [e.titulo, e.urlHtml, ...deudores.flatMap((x) => [`${T.deudor}: ${x.nombre ?? '—'}`, `${T.nif}: ${x.nif ?? '—'}${x.control === 'no_valido' ? ` (${T.nifNoValidoCorto})` : ''}`]), `${T.numero}: ${d.numero_concurso ?? '—'}`, '', ...(sinInfo ? otros.flatMap((a) => [`${a.titulo}:`, ...a.lineas, '']) : [`${T.infoAdicional.toUpperCase()}:`, info])].join('\n').trimEnd()
+    ? [e.titulo, e.urlHtml, `${varios ? T.deudores : T.deudor}: ${(cruce.deudor ?? SIN_DATO).split(SIN_DATO).join(T.verTexto)}`, `${T.nif}: ${(cruce.nif ?? SIN_DATO).split(SIN_DATO).join(T.verTexto)}`, `${T.numero}: ${d.numero_concurso ?? '—'}`, ...conPalabra(avisosEdicto(r, T), T), '', ...(sinInfo ? otros.flatMap((a) => [`${a.titulo}:`, ...a.lineas, '']) : [`${T.infoAdicional.toUpperCase()}:`, info])].join('\n').trimEnd()
     : e.titulo;
 
   const dato = { T, onVer: ver };
@@ -383,6 +389,8 @@ export const TarjetaEdicto = memo(function TarjetaEdicto({
   const celda = 'min-w-0 @max-[28.75rem]:grid @max-[28.75rem]:grid-cols-[5rem_minmax(0,1fr)] @max-[28.75rem]:items-center';
   const etiquetaDato = 'text-xs leading-snug text-slate-600 mb-1';
   const etiquetaFila = cn(etiquetaDato, '@max-[28.75rem]:mb-0');
+
+  const marcaDudoso = dudoso && <span className="ml-1.5 px-1.5 rounded bg-orange-100 border border-orange-300 font-semibold text-[#7c2d12] whitespace-nowrap">{T.dudoso}</span>;
 
   return (
     <article
@@ -442,7 +450,10 @@ export const TarjetaEdicto = memo(function TarjetaEdicto({
           <dl className="grid gap-x-5 gap-y-2 @min-[28.75rem]:gap-y-3.5 @min-[28.75rem]:grid-cols-2 @min-[51rem]:grid-cols-[fit-content(60%)_auto_auto_auto] @min-[51rem]:justify-start @min-[51rem]:gap-x-10">
             {/* Con varios deudores, cada nombre y su número quedan en la misma línea; en una ficha estrecha, el número va debajo del nombre */}
             <div className={cn('min-w-0', varios && '@max-[51rem]:col-span-full')}>
-              <dt className={etiquetaDato}>{varios ? T.deudores : T.deudor}</dt>
+              <dt className={etiquetaDato}>
+                {varios ? T.deudores : T.deudor}
+                {marcaDudoso}
+              </dt>
               {deudores.map((x, i) => (
                 <dd key={i} className={cn(varios && 'min-h-[1.875rem] @max-[51rem]:flex @max-[51rem]:flex-wrap @max-[51rem]:gap-x-2.5 @max-[51rem]:gap-y-1.5', i > 0 && 'mt-1.5 @max-[28.75rem]:mt-3')}>
                   {x.nombre ? <Dato campo="deudor" valor={x.nombre} etiqueta={T.deudor} filtro={filtro} activo={esActivo('deudor', x.nombre)} {...dato} /> : <span className="text-slate-600">{sinInfo ? T.noDetectadoSinInfo : T.noDetectado}</span>}
@@ -451,7 +462,10 @@ export const TarjetaEdicto = memo(function TarjetaEdicto({
               ))}
             </div>
             <div className={varios ? 'min-w-0 @max-[51rem]:hidden' : celda}>
-              <dt className={etiquetaFila}>{deudores.some((x) => x.control && x.control !== 'parcial') || !deudores[0].nif ? T.nif : T.nifParcial}</dt>
+              <dt className={etiquetaFila}>
+                {deudores.some((x) => x.control && x.control !== 'parcial') || !deudores[0].nif ? T.nif : T.nifParcial}
+                {marcaDudoso}
+              </dt>
               {deudores.map((x, i) => (
                 <dd key={i} className={cn(varios && 'min-h-[1.875rem]', i > 0 && 'mt-1.5')}>
                   {numeroDe(x)}
@@ -468,15 +482,42 @@ export const TarjetaEdicto = memo(function TarjetaEdicto({
             </div>
           </dl>
         )}
+        {/* En uno de cada cinco edictos falta: el cruce solo por número no lo encontraría */}
+        {sinNumeroCompleto(d) && (
+          <p className="flex items-start gap-1.5 text-xs leading-snug font-medium text-[#7c2d12]" data-sin-numero>
+            <Info className="w-3.5 h-3.5 shrink-0 mt-px" aria-hidden />
+            {T.sinNumero}
+          </p>
+        )}
+        {!!d?.otrosNumeros?.length && (
+          <p className="flex items-start gap-1.5 text-xs leading-snug font-medium text-[#7c2d12]" data-otro-numero>
+            <Info className="w-3.5 h-3.5 shrink-0 mt-px" aria-hidden />
+            {T.otroNumero(d.otrosNumeros.join(', '))}
+          </p>
+        )}
       </header>
 
-      {(e.revisarAmbito || !d) && (
+      {(e.revisarAmbito || !d || motivos.length > 0) && (
         <div className="px-4 @min-[28.75rem]:px-6 pt-4 space-y-3">
           {e.revisarAmbito && (
             <p className="flex items-start gap-1.5 text-sm text-amber-900 bg-amber-50 border border-amber-300 rounded-md px-2.5 py-1.5">
               <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" aria-hidden />
               {T.revisarAmbito}
             </p>
+          )}
+          {motivos.length > 0 && (
+            <div className="flex items-start gap-2 text-sm leading-snug text-[#7c2d12] bg-orange-50 border border-orange-300 rounded-md px-3 py-2" data-dudas>
+              <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-orange-700" aria-hidden />
+              <div className="min-w-0 space-y-0.5">
+                <p className="font-semibold">{T.avisoLeer}</p>
+                {motivos.map((x) => (
+                  <p key={x}>
+                    <Trozos trozos={trocearLectura(x, '')} />
+                  </p>
+                ))}
+                {dudas.length > 0 && <p className="text-xs">{T.dudaDescargas}</p>}
+              </div>
+            </div>
           )}
           {!d && !r.error && (
             <p className="flex items-center gap-2 pb-4 text-slate-600">

@@ -50,7 +50,8 @@ El **Monitor de edictos concursales del BOE** es una aplicación web que busca e
 - 🗺️ **Galicia completa** — Un edicto es gallego si el BOE lo publica bajo A Coruña, Lugo, Ourense o Pontevedra, sea cual sea el juzgado que lo emite. Así entran todos los partidos judiciales, también los que no son capital de provincia, como O Porriño. Una lista de ciudades gallegas sirve de red de seguridad: si no coincide con la provincia del BOE, el edicto entra igualmente con el aviso «Revisar el ámbito». También se puede elegir **Provincia de Lugo** o **Toda España**.
 - 📅 **Cuatro formas de elegir las fechas** — **Último publicado** (por defecto), **Un día**, **Desde – hasta** (hasta un mes) y **Desde mi última consulta**, que cubre los días que faltan, fines de semana incluidos. Las fechas de más de 4 meses se avisan antes de buscar.
 - ⚡ **Resultados según llegan** — Los edictos se leen ocho a la vez y cada tarjeta se rellena cuando llega, con la barra «Leídos 21 de 115» y el botón **Cancelar**. Un día de Galicia tarda alrededor de un segundo; once días (115 edictos), unos 8 segundos.
-- 📝 **El TXT de siempre, con mejores datos** — Mismo nombre de archivo, misma cabecera y el mismo bloque «DOCUMENTO 001» por edicto, con la información adicional completa. Lo que no se detecta sigue diciendo «(ver texto completo del edicto)».
+- 📝 **El TXT de siempre, con mejores datos** — Mismo nombre de archivo, misma cabecera y el mismo bloque «DOCUMENTO 001» por edicto, con el enlace al BOE y la información adicional completa. Solo se le añaden las líneas «⚠️ AVISO:» y, si la información adicional no basta para identificar al deudor, el **texto completo del edicto**. Lo que no se detecta, o es dudoso, dice «(ver texto completo del edicto)».
+- 🚩 **Los mismos avisos en todas partes** — La tarjeta, el TXT, el Excel, el JSON y los informes avisan, junto a los datos, si hay que leer el edicto completo y por qué, si falta el CIF/DNI/NIE o si el edicto no se ha podido leer. También si la descarga no lo lleva todo: un filtro, un día sin leer o una búsqueda cancelada. Los datos dudosos no van a los campos de las descargas, y **Solo los que hay que leer completos** deja esos edictos solos en la lista.
 - 🔎 **Deudor y CIF/DNI/NIE validados** — El deudor se busca en «Identificación del concursado», en frases como «concurso de D./Dña./la mercantil…» y en DESTINATARIOS. El CIF/DNI/NIE solo se da si su letra o carácter de control es correcto, y se descarta el del administrador concursal. Si el concurso es de varias personas o empresas, salen todas, cada una con el suyo. En una muestra de edictos reales aciertan en más del 95 % de los casos.
 - ⚠️ **Control equivocado, avisado** — Si el edicto publica un CIF/DNI/NIE cuya letra no corresponde al número, se muestra en ámbar con el aviso «La letra no corresponde al número: compruébelo en el PDF». No se corrige, porque el error puede estar en la letra o en el número. Los DNI con cifras tapadas («12XXXX78Z») se muestran como «parcial».
 - 📚 **Resultados por páginas** — De 20 en 20, con los números al final de la lista y salto a cualquier página desde la barra de arriba. Las descargas y los filtros abarcan todas. **Nueva búsqueda** vacía la pantalla para empezar otra.
@@ -74,10 +75,14 @@ El **Monitor de edictos concursales del BOE** es una aplicación web que busca e
 |---|---|
 | Un edicto es concursal cuando su título en el BOE dice «… en procedimiento concursal número …». | [`src/lib/teju.ts`](./src/lib/teju.ts) |
 | Un edicto es de Galicia si el índice del BOE lo agrupa bajo A Coruña, Lugo, Ourense o Pontevedra. Si no tiene encabezado de provincia, se mira el campo «Provincia:» del propio edicto. Una lista de ciudades gallegas, que incluye O Porriño, marca los casos dudosos como «Revisar el ámbito». | [`src/lib/teju.ts`](./src/lib/teju.ts) · [`src/lib/busqueda.ts`](./src/lib/busqueda.ts) |
-| La información adicional se extrae como en la versión anterior: el apartado INFORMACIÓN ADICIONAL, o lo que sigue a «ANUNCIA» o «HAGO SABER», o el cuerpo del edicto, con la firma final. | [`src/lib/parser.ts`](./src/lib/parser.ts) |
+| La información adicional se extrae como en la versión anterior, salvo si su regla la deja a medias, que entonces se toma el apartado entero: el apartado INFORMACIÓN ADICIONAL, o lo que sigue a «ANUNCIA» o «HAGO SABER», o el cuerpo del edicto, con la firma final. | [`src/lib/parser.ts`](./src/lib/parser.ts) |
 | El deudor sale de «Identificación del concursado», de «concurso de D./Dña./la mercantil…» o de DESTINATARIOS, sin «Acreedores». Si hay varios, se recogen todos y en el TXT y el Excel van en el mismo campo, separados por «; ». | [`src/lib/parser.ts`](./src/lib/parser.ts) |
 | El CIF/DNI/NIE se acepta con puntos, guiones o espacios, se valida con su letra o carácter de control y se normaliza («12.345.678-Z» → «12345678Z»). A cada deudor se le asigna el que el edicto da con su nombre y se descarta el del administrador concursal. | [`src/lib/nif.ts`](./src/lib/nif.ts) · [`src/lib/parser.ts`](./src/lib/parser.ts) |
+| Los números pegados a otra palabra («00000000Ty ANA») se separan si su control es correcto. Si el edicto trae otro CIF/DNI/NIE válido y no se sabe de quién es, los datos se marcan como dudosos; si es otro número del mismo deudor, como un NIE anterior, se avisa con ese número. | [`src/lib/nif.ts`](./src/lib/nif.ts) · [`src/lib/parser.ts`](./src/lib/parser.ts) |
 | Si solo hay uno con el control equivocado, se da con aviso y sin corregir. | [`src/lib/parser.ts`](./src/lib/parser.ts) |
+| El deudor detectado se compara con el que nombra DESTINATARIOS. Si no coinciden, los datos se marcan como dudosos. | [`src/lib/parser.ts`](./src/lib/parser.ts) |
+| Los avisos se redactan en un solo sitio y salen iguales en la tarjeta y en todas las descargas. | [`src/lib/avisos.ts`](./src/lib/avisos.ts) |
+| Los datos dudosos no van a los campos del TXT, del Excel ni de los informes. Si la información adicional falta, no contiene el nombre y el número detectados o hay dudas, las descargas añaden los demás apartados del edicto. | [`src/lib/apartados.ts`](./src/lib/apartados.ts) · [`src/lib/deudores.ts`](./src/lib/deudores.ts) |
 | La resolución procesal y el objeto de la publicación edictal se copian tal cual del edicto: la aplicación no deduce qué ha pasado en el concurso. | [`src/lib/parser.ts`](./src/lib/parser.ts) |
 | Los edictos solo son libremente accesibles durante 4 meses; después se consultan con su CVE. | [Preguntas frecuentes del TEJU (BOE)](https://www.boe.es/edictos_judiciales/preguntas_frecuentes.php) |
 | «Hoy» es siempre la fecha de España, esté donde esté el servidor. | [`src/lib/boe.ts`](./src/lib/boe.ts) |
@@ -85,6 +90,22 @@ El **Monitor de edictos concursales del BOE** es una aplicación web que busca e
 Las pruebas de paridad comparan la extracción con la de la versión anterior sobre edictos reales, que se guardan fuera del control de versiones porque llevan datos personales. Las pruebas del repositorio usan edictos inventados con la misma estructura que los del BOE.
 
 El análisis de lo que publica el Tablón sobre procedimientos concursales, del que salen estas reglas y los textos de la aplicación, está en [`docs/ANALISIS_TEJU.md`](./docs/ANALISIS_TEJU.md).
+
+### 🚩 Lo que hay que comprobar a mano
+
+> [!WARNING]
+> El deudor y su CIF/DNI/NIE se leen de un texto que cada juzgado escribe a su manera. La aplicación avisa cuando duda, pero **también puede equivocarse sin avisar**. Compruebe siempre el edicto antes de actuar.
+
+En los 1.604 edictos de Galicia publicados entre el 19/08 y el 19/12/2026:
+
+| Situación | Edictos | Qué hace la aplicación | Qué debe hacer la persona |
+|---|---|---|---|
+| Datos dudosos | 54 (3 %) | Los avisa en la tarjeta y en las descargas, y no los pone en los campos del TXT, del Excel ni de los informes | Leer el edicto completo |
+| De ellos, sin nombre del deudor | 14 | Remite al Registro Público Concursal | Consultarlo, o preguntar al juzgado |
+| La información adicional no basta por sí sola | 144 (9 %) | Lo avisa y añade a las descargas el texto completo | Leer el texto que va debajo |
+| Sin un CIF/DNI/NIE válido de algún deudor | 343 (21 %) | Lo avisa en la tarjeta y en las descargas; «Mi lista» cruza también por nombre y por número parcial | Buscar por el nombre y confirmar que es la misma persona o empresa |
+
+Como los errores que nadie ha previsto no avisan, conviene que una persona lea unos 20 edictos al azar cada mes y los compare con la tarjeta.
 
 ---
 
@@ -103,7 +124,7 @@ Todo sale del BOE en el momento de la búsqueda:
 **Comprobación del ámbito Galicia.** Se recorrieron los 106 suplementos libremente accesibles entre el 19/08 y el 19/12/2026, incluidos los de 6 días con BOE extraordinario: 36.724 edictos concursales en toda España, 1.604 de ellos de Galicia según el encabezado de provincia del BOE. La regla de la versión anterior (una lista de siete ciudades en el título) encontraba 1.602; se le escapaban uno de O Porriño y otro de Noia, que el filtro nuevo incluye. Ninguno de fuera de Galicia entraba por error.
 
 > [!IMPORTANT]
-> **Si el BOE cambia su página.** Si el índice de un día ya no tiene la forma esperada, la aplicación no da el día por vacío: lo muestra como «el BOE ha cambiado su página: avise al responsable de la aplicación». Es el momento de revisar `src/lib/teju.ts` y `src/lib/parser.ts` y ejecutar `npm test`.
+> **Si el BOE cambia su página.** Si el índice de un día ya no tiene la forma esperada, la aplicación no da el día por vacío: lo muestra como «el BOE ha cambiado su página: avise al responsable de la aplicación». Si lo que cambia es la página de los edictos (no se reconocen los apartados de más del 10 %, o falta el deudor en más del 30 %), sale un aviso rojo sobre los resultados y el TXT lleva todo el texto que se haya podido leer. Es el momento de revisar `src/lib/teju.ts` y `src/lib/parser.ts` y ejecutar `npm test`.
 
 ---
 

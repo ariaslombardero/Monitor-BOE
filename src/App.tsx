@@ -13,6 +13,8 @@ import { claseCampo } from './components/Segmentado';
 import { LeyendaDatos, TarjetaEdicto, type Resultado } from './components/TarjetaEdicto';
 import { VisorEdicto } from './components/VisorEdicto';
 import { fechaEs, hoy, type DetalleEdicto, type EdictoIndice, type Fecha, type IndiceDia } from './lib/boe';
+import { formatoSospechoso } from './lib/apartados';
+import { hayQueLeer, sinNumeroCompleto } from './lib/avisos';
 import { deudoresDe } from './lib/deudores';
 import { buscar, type PeticionBusqueda } from './lib/busqueda';
 import { excelBlob, jsonTexto } from './lib/excel';
@@ -76,6 +78,7 @@ export default function App() {
   const [lista, setLista] = useState<Vigilado[]>(cargarLista);
   const [filtro, setFiltro] = useState('');
   const [soloCoincidencias, setSoloCoincidencias] = useState(false);
+  const [soloDudas, setSoloDudas] = useState(false);
   /** Día elegido en las chips de días; null = todos. */
   const [dia, setDia] = useState<Fecha | null>(null);
   /** Edicto abierto en el visor y dato pulsado en su tarjeta. */
@@ -161,6 +164,8 @@ export default function App() {
   }, [busqueda, lista.length, listaPreparada]);
 
   resultadosRef.current = resultados;
+  const numLeer = resultados.filter((r) => (r.detalle || !buscando) && hayQueLeer(r.detalle, T)).length;
+  const numSinNumero = resultados.filter((r) => sinNumeroCompleto(r.detalle)).length;
   const numCoincidencias = resultados.filter((r) => r.coincidencias.length).length;
   const visor = visorId ? (resultados.find((r) => r.indice.id === visorId) ?? null) : null;
   const visorAbierto = !!visor;
@@ -205,16 +210,17 @@ export default function App() {
     const v = resultados.filter(
       (r) =>
         (!soloCoincidencias || r.coincidencias.length > 0) &&
+        (!soloDudas || hayQueLeer(r.detalle, T)) &&
         (!dia || r.indice.fecha === dia) &&
         coincideFiltro([r.indice.titulo, r.indice.id, ...(r.detalle ? deudoresDe(r.detalle).flatMap((x) => [x.nombre, x.nif]) : []), r.detalle?.informacion_adicional, r.detalle?.destinatarios], filtro),
     );
     // Las coincidencias con la lista, primero
     return [...v.filter((r) => r.coincidencias.length), ...v.filter((r) => !r.coincidencias.length)];
-  }, [resultados, soloCoincidencias, filtro, dia]);
+  }, [resultados, soloCoincidencias, soloDudas, filtro, dia, T]);
   const hayFiltro = visibles.length !== resultados.length;
   const pag = paginar(visibles.length, pagina);
   const enPagina = visibles.slice((pag.actual - 1) * POR_PAGINA, pag.actual * POR_PAGINA);
-  useEffect(() => setPagina(1), [filtro, soloCoincidencias, dia]);
+  useEffect(() => setPagina(1), [filtro, soloCoincidencias, soloDudas, dia]);
   const irAPagina = (n: number) => {
     alPrincipio.current = true;
     setPagina(n);
@@ -224,6 +230,7 @@ export default function App() {
   const quitarFiltros = () => {
     setFiltro('');
     setSoloCoincidencias(false);
+    setSoloDudas(false);
     setDia(null);
   };
 
@@ -240,6 +247,7 @@ export default function App() {
       setError(null);
       setFiltro('');
       setSoloCoincidencias(false);
+      setSoloDudas(false);
       setDia(null);
       setPagina(1);
       setVisorId(null);
@@ -388,6 +396,8 @@ export default function App() {
     const ver = new Set(visibles);
     return resultados.filter((r) => ver.has(r));
   }, [resultados, visibles]);
+  /** Lo que una descarga debe decir si no lleva todo: filtro, días sin leer o búsqueda cancelada. */
+  const contexto = () => ({ total: resultados.length, dias: diasLeidos, cancelada: busqueda?.cancelada });
   const txt = () =>
     busqueda
       ? generarTxt(
@@ -397,6 +407,7 @@ export default function App() {
             desde: dia ?? busqueda.dias[0] ?? null,
             hasta: dia ?? busqueda.dias[busqueda.dias.length - 1] ?? null,
             ms: (busqueda.fin ?? performance.now()) - busqueda.inicio,
+            ...contexto(),
           },
         )
       : '';
@@ -414,8 +425,9 @@ export default function App() {
       total: resultados.length,
       porDia: Object.fromEntries(diasLeidos.map((x) => [x.fecha, resultados.filter((r) => r.indice.fecha === x.fecha).length])),
       totalEspana: totalEspaña,
-      filtro: hayFiltro ? { dia, texto: filtro.trim(), soloCoincidencias } : null,
+      filtro: hayFiltro ? { dia, texto: filtro.trim(), soloCoincidencias, soloDudas } : null,
       extraccion: busqueda.extraccion ?? new Date(),
+      cancelada: busqueda.cancelada,
       cves: cvesActuales,
     };
   };
@@ -549,6 +561,12 @@ export default function App() {
                             {T.canceladaAviso(leidos, resultados.length)}
                           </p>
                         )}
+                        {!buscando && formatoSospechoso(resultados.flatMap((r) => r.detalle ?? [])) && (
+                          <p className="mt-1.5 flex items-start gap-1.5 text-sm font-semibold text-red-800 bg-red-50 border border-red-300 rounded-md px-2.5 py-2" role="alert" data-formato>
+                            <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" aria-hidden />
+                            {T.formatoSospechoso}
+                          </p>
+                        )}
                         {!buscando && conError > 0 && (
                           <p className="mt-1.5 flex items-start gap-1.5 text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-md px-2 py-1.5" role="alert">
                             <AlertTriangle className="w-3.5 h-3.5 shrink-0 mt-px" />
@@ -562,6 +580,18 @@ export default function App() {
                             </div>
                             {T.leidos(leidos, resultados.length)}
                           </div>
+                        )}
+                        {numLeer > 0 && !buscando && (
+                          <p className="mt-1 text-sm font-semibold flex items-start gap-1.5 text-[#9a3412]" data-hay-que-leer>
+                            <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" aria-hidden />
+                            {T.conDudas(numLeer)}
+                          </p>
+                        )}
+                        {numSinNumero > 0 && !buscando && (
+                          <p className="mt-1 text-sm flex items-start gap-1.5 text-[#9a3412]" data-con-sin-numero>
+                            <Info className="w-4 h-4 shrink-0 mt-0.5" aria-hidden />
+                            {T.conSinNumero(numSinNumero)}
+                          </p>
                         )}
                         {lista.length > 0 && !buscando && resultados.length > 0 && (
                           <p className={cn('mt-1 text-sm font-semibold flex items-center gap-1.5', numCoincidencias ? 'text-[#da291c]' : 'text-slate-500')}>
@@ -628,7 +658,7 @@ export default function App() {
                                   if (datos) descargar(informeMarkdownDescarga(datos), `${nombreBase()}.md`, 'text/markdown;charset=utf-8');
                                 },
                               },
-                              { id: 'excel', etiqueta: T.excel, para: T.excelPara, accion: async () => descargar(await excelBlob(aDescargar), `${nombreBase()}.xlsx`) },
+                              { id: 'excel', etiqueta: T.excel, para: T.excelPara, accion: async () => descargar(await excelBlob(aDescargar, contexto()), `${nombreBase()}.xlsx`) },
                               {
                                 id: 'json',
                                 etiqueta: T.json,
@@ -640,8 +670,8 @@ export default function App() {
                                       desde: busqueda.dias[0],
                                       hasta: busqueda.dias[busqueda.dias.length - 1],
                                       extraccion: busqueda.extraccion?.toISOString(),
-                                      ...(hayFiltro ? { filtro: { dia, texto: filtro || null, soloCoincidencias }, mostrados: aDescargar.length, total: resultados.length } : {}),
-                                    }),
+                                      ...(hayFiltro ? { filtro: { dia, texto: filtro || null, soloCoincidencias, soloDudas }, mostrados: aDescargar.length, total: resultados.length } : {}),
+                                    }, contexto()),
                                     `${nombreBase()}.json`,
                                     'application/json',
                                   ),
@@ -711,6 +741,12 @@ export default function App() {
                             {T.soloCoincidencias}
                           </label>
                         )}
+                        {numLeer > 0 && (
+                          <label className="flex items-center gap-1.5 text-sm text-slate-700 cursor-pointer">
+                            <input type="checkbox" checked={soloDudas} onChange={(e) => setSoloDudas(e.target.checked)} className="w-4 h-4 accent-[#da291c]" />
+                            {T.soloDudas}
+                          </label>
+                        )}
                         {hayFiltro && (
                           <span className="flex items-center gap-2 text-xs text-slate-600">
                             {T.mostrando(visibles.length, resultados.length)}
@@ -727,6 +763,13 @@ export default function App() {
 
                 {/* Tarjetas */}
                 <div ref={tarjetas} tabIndex={-1} className="space-y-5 mt-1 outline-none">
+                  {/* Siempre: la detección puede fallar sin que ninguna tarjeta lo avise */}
+                  {enPagina.some((r) => r.detalle) && (
+                    <p className="mb-3 flex items-start gap-1.5 text-[13px] leading-snug text-slate-700" data-aviso-general>
+                      <Info className="w-4 h-4 shrink-0 mt-px" aria-hidden />
+                      {T.avisoGeneral}
+                    </p>
+                  )}
                   {enPagina.some((r) => r.detalle) && (
                     <div className="mb-3 flex flex-wrap items-center justify-between gap-x-5 gap-y-1">
                       <LeyendaDatos idioma={idioma} />

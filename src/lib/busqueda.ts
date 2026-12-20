@@ -44,6 +44,19 @@ export function guardarUltimaFecha(f: Fecha) {
 }
 
 /**
+ * Último día leído sin que falle ninguno anterior. Si el 17 falla y el 18 no, se queda en el 16: así «Desde mi última
+ * consulta» vuelve a pedir el 17 en vez de darlo por visto.
+ */
+export function ultimaSinFallos(dias: Array<Pick<IndiceDia, 'fecha' | 'estado'> | undefined>): Fecha | null {
+  let ultima: Fecha | null = null;
+  for (const d of dias) {
+    if (!d || d.estado === 'error' || d.estado === 'formato_desconocido') break;
+    if (d.estado === 'ok') ultima = d.fecha;
+  }
+  return ultima;
+}
+
+/**
  * Días de «Desde mi última consulta»: del día siguiente a la última fecha consultada hasta hoy. Si ya se consultó
  * hoy, hoy. Nunca antes de los 4 meses de acceso libre ni más de un mes de golpe.
  */
@@ -127,6 +140,7 @@ export async function buscar(p: PeticionBusqueda, avisos: Avisos, signal: AbortS
 
   // 2. Índices (los días van en orden aunque lleguen desordenados) y detalles según se conocen los edictos
   const pendientes: EdictoIndice[] = [];
+  const leidosPorDia = new Map<Fecha, IndiceDia>();
   let leyendoIndices = true;
   let despertar: (() => void) | null = null;
   const avisar = () => {
@@ -142,7 +156,7 @@ export async function buscar(p: PeticionBusqueda, avisos: Avisos, signal: AbortS
       if (!dia || signal.aborted) return;
       // Sin encabezado de provincia se lee el edicto para ver su campo «Provincia:»
       const delAmbito = dia.edictos.filter((e) => enAmbito(e, p.ambito) || (p.ambito !== 'espana' && !e.provincia));
-      if (dia.estado === 'ok') guardarUltimaFecha(dia.fecha);
+      leidosPorDia.set(dia.fecha, dia);
       avisos.onIndice(dia, delAmbito);
       pendientes.push(...delAmbito);
       avisar();
@@ -184,4 +198,7 @@ export async function buscar(p: PeticionBusqueda, avisos: Avisos, signal: AbortS
     }
   };
   await Promise.all([leerIndices, ...Array.from({ length: CONCURRENCIA }, trabajador)]);
+  // Al terminar, no antes: una búsqueda cancelada no cuenta como consultada
+  const ultima = signal.aborted ? null : ultimaSinFallos(dias.map((f) => leidosPorDia.get(f)));
+  if (ultima) guardarUltimaFecha(ultima);
 }

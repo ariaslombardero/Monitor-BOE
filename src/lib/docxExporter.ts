@@ -23,7 +23,7 @@ import {
 } from 'docx';
 import { marked } from 'marked';
 
-import { GRIS, OSCURO, ROJO, ROJO_OSCURO, ROSA_SUAVE, logoMencia, textosDocumento, type Logo } from './marca.js';
+import { FILA_AVISO, FONDO_AVISO, GRIS, OSCURO, ROJO, ROJO_OSCURO, ROSA_SUAVE, logoMencia, textosDocumento, type Logo } from './marca.js';
 
 const FUENTE = 'Arial';
 const SIN_BORDE = { style: BorderStyle.NONE, size: 0, color: 'FFFFFF' };
@@ -40,13 +40,18 @@ export interface OpcionesWord {
 
 type Formato = { bold?: boolean; italics?: boolean; color?: string; size?: number };
 
+/** Texto de un enlace sin las barras con que se escapa en Markdown («boe\_j»). */
+const textoDe = (t: any): string => (t.tokens?.length ? t.tokens.map(textoDe).join('') : (t.text ?? t.raw ?? ''));
+/** Un párrafo que es solo un título en negrita: no se queda solo al pie de la página. */
+const esTitulo = (t: any) => t.tokens?.length === 1 && t.tokens[0].type === 'strong';
+
 /** Texto con negritas, cursivas y enlaces de un bloque de Markdown. Los enlaces web son hipervínculos de Word. */
 function trozos(tokens: any[], f: Formato = {}): Array<TextRun | ExternalHyperlink> {
   const runs: Array<TextRun | ExternalHyperlink> = [];
   for (const t of tokens) {
     const g = { ...f, ...(t.type === 'strong' ? { bold: true } : {}), ...(t.type === 'em' ? { italics: true, color: f.color ?? GRIS } : {}) };
     if (t.type === 'link' && /^https?:\/\//.test(t.href ?? ''))
-      runs.push(new ExternalHyperlink({ link: t.href, children: [new TextRun({ text: t.text, font: FUENTE, ...g, color: ROJO, underline: {} })] }));
+      runs.push(new ExternalHyperlink({ link: t.href, children: [new TextRun({ text: textoDe(t), font: FUENTE, ...g, color: ROJO, underline: {} })] }));
     else if (t.type === 'link') runs.push(new TextRun({ text: t.text, font: FUENTE, ...g, color: ROJO }));
     else if (t.tokens?.length) runs.push(...trozos(t.tokens, g));
     else if (t.type === 'br') runs.push(new TextRun({ break: 1 }));
@@ -77,7 +82,7 @@ function tabla(t: any): Table {
           children: fila.map(
             (c: any) =>
               new TableCell({
-                shading: { fill: i % 2 ? 'F8FAFC' : 'FFFFFF', type: ShadingType.CLEAR, color: 'auto' },
+                shading: { fill: fila[0]?.text === FILA_AVISO ? FONDO_AVISO : i % 2 ? 'F8FAFC' : 'FFFFFF', type: ShadingType.CLEAR, color: 'auto' },
                 margins: { top: 80, bottom: 80, left: 100, right: 100 },
                 borders: { top: celdaBorde, bottom: celdaBorde, left: celdaBorde, right: celdaBorde },
                 children: [new Paragraph({ children: trozos(c.tokens ?? [{ type: 'text', text: c.text }], { size: 18 }) })],
@@ -118,7 +123,7 @@ export function cuerpoDocx(markdown: string): Array<Paragraph | Table> {
         })
       );
     } else if (t.type === 'paragraph') {
-      salida.push(new Paragraph({ children: trozos(t.tokens ?? [{ type: 'text', text: t.text }]), spacing: { after: 120 } }));
+      salida.push(new Paragraph({ children: trozos(t.tokens ?? [{ type: 'text', text: t.text }]), spacing: { after: 120 }, keepNext: esTitulo(t) }));
     } else if (t.type === 'list') {
       lista(t, 0);
       salida.push(new Paragraph({ spacing: { after: 80 } }));
