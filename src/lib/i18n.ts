@@ -2,13 +2,13 @@
 import type { Duda, EstadoDia } from './boe.js';
 import type { Ambito } from './teju.js';
 import type { ModoFechas } from './busqueda.js';
-import { VERSION } from './version.js';
+import { MARCA } from '../marca/index.js';
 
 export type Idioma = 'gallego' | 'castellano';
 
 const es = {
   titulo: 'Monitor de edictos concursales del BOE',
-  subtitulo: 'Tablón Edictal Judicial Único · Diputación de Lugo',
+  subtitulo: `Tablón Edictal Judicial Único · ${MARCA.subtitulo.castellano}`,
   idiomaAria: 'Idioma',
   guia: 'Guía de uso',
   historial: 'Historial',
@@ -209,14 +209,13 @@ const es = {
   errorDescarga: 'No se pudo generar la descarga.',
   avisoApoyo:
     'Herramienta de apoyo. El texto oficial es el del BOE: compruebe en el edicto o en su PDF firmado cualquier coincidencia antes de actuar.',
-  pie: `Monitor BOE · Versión ${VERSION} · Diputación de Lugo · Desarrollado con IA generativa`,
 };
 
 export type Textos = typeof es;
 
 const gl: Textos = {
   titulo: 'Monitor de edictos concursais do BOE',
-  subtitulo: 'Tablón Edictal Judicial Único · Deputación de Lugo',
+  subtitulo: `Tablón Edictal Judicial Único · ${MARCA.subtitulo.gallego}`,
   idiomaAria: 'Idioma',
   guia: 'Guía de uso',
   historial: 'Historial',
@@ -417,7 +416,6 @@ const gl: Textos = {
   errorDescarga: 'Non se puido xerar a descarga.',
   avisoApoyo:
     'Ferramenta de apoio. O texto oficial é o do BOE: comprobe no edicto ou no seu PDF asinado calquera coincidencia antes de actuar.',
-  pie: `Monitor BOE · Versión ${VERSION} · Deputación de Lugo · Desenvolvido con IA xerativa`,
 };
 
 export const textos = (idioma: Idioma): Textos => (idioma === 'gallego' ? gl : es);

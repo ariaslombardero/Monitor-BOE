@@ -1,15 +1,14 @@
 // Utilidades de las funciones del servidor (api/). Las funciones solo leen del BOE lo que pide el navegador,
 // con la fecha y la referencia validadas, y no guardan nada: no hay base de datos ni registro de consultas.
 import { esFecha, esId, fechaMinima, hoy, type Fecha } from '../lib/boe.js';
-
-const UA = 'MonitorBOE-MencIA/2.0 (+https://mencia.deputacionlugo.org)';
+import { AGENTE } from '../marca/agente.js';
 
 /** Lee una dirección del BOE con un tiempo máximo y un reintento si falla la red o el BOE da un error 5xx. */
 export async function traer(url: string, init: RequestInit = {}, intentos = 2): Promise<Response> {
   let ultimo: unknown;
   for (let i = 0; i < intentos; i++) {
     try {
-      const r = await fetch(url, { ...init, headers: { 'User-Agent': UA, Accept: '*/*', ...init.headers }, signal: AbortSignal.timeout(15_000) });
+      const r = await fetch(url, { ...init, headers: { 'User-Agent': AGENTE, Accept: '*/*', ...init.headers }, signal: AbortSignal.timeout(15_000) });
       if (r.status < 500 || i === intentos - 1) return r;
     } catch (e) {
       ultimo = e;

@@ -1,9 +1,9 @@
 # Manual de usuario — Monitor de edictos concursales del BOE (versión 2.0)
 
-Guía para el personal de la Diputación de Lugo que consulta los procedimientos concursales publicados en el BOE:
+Guía para quien consulta los procedimientos concursales publicados en el BOE:
 
 - quien no conoce el Tablón Edictal Judicial Único y lo usa por primera vez;
-- el personal administrativo que hace la consulta diaria y cruza el TXT con la base de deudores de Recaudación;
+- el personal administrativo que hace la consulta diaria y cruza el TXT con su base de deudores;
 - el personal técnico que comprueba cada caso y deja constancia en el expediente.
 
 La aplicación **busca y ordena** lo que publica el BOE; **la decisión sobre cada caso es de quien lo tramita**. El texto oficial es siempre el del BOE.
@@ -20,7 +20,7 @@ Si tiene prisa, empiece por el [apartado 9, «Recetas por tarea»](#9-recetas-po
 
 De arriba abajo:
 
-- **Cabecera**, siempre visible: el logotipo de MencIA, **Mi lista** (el cruce con su lista de deudores, apartado 6), **Historial** (apartado 8) y el idioma.
+- **Cabecera**, siempre visible: el logotipo, **Mi lista** (el cruce con su lista de deudores, apartado 6), **Historial** (apartado 8) y el idioma.
 - **¿Qué hace esta aplicación?**: una frase que la explica y el botón **Guía de uso**, con la versión corta de este manual.
 - **Qué buscar**: el ámbito, las fechas y el botón **Buscar edictos** (apartado 2).
 - **Resultados**: el resumen de la búsqueda, la barra de descargas y una tarjeta por edicto (apartados 3 y 4). El resumen y la barra se quedan fijos arriba al bajar por la lista.
@@ -363,4 +363,4 @@ La aplicación no puede avisar de un error que no detecta. Una vez al mes, elija
 
 - La aplicación no tiene base de datos ni guarda edictos: cada búsqueda lee el BOE en ese momento. El servidor solo hace de pasarela, porque el BOE no deja leer sus páginas directamente desde el navegador.
 - **Mi lista**, el historial, los edictos vistos y las preferencias se guardan solo en este navegador.
-- Las descargas (TXT, Excel, JSON e informes) se generan en su equipo y contienen datos personales publicados en el Tablón Edictal Judicial Único: trátelas con la misma reserva que el resto de la documentación de Recaudación.
+- Las descargas (TXT, Excel, JSON e informes) se generan en su equipo y contienen datos personales publicados en el Tablón Edictal Judicial Único: trátelas con la misma reserva que el resto de la documentación con datos personales.

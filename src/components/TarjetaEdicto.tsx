@@ -38,7 +38,7 @@ function Trozos({ trozos }: { trozos: Trozo[] }) {
       );
     if (t.enlace)
       return (
-        <a key={i} href={t.enlace} target="_blank" rel="noreferrer" className="text-slate-900 underline underline-offset-[3px] hover:text-[#b8102a]">
+        <a key={i} href={t.enlace} target="_blank" rel="noreferrer" className="text-slate-900 underline underline-offset-[3px] hover:text-marca-intenso">
           {contenido}
         </a>
       );
@@ -98,7 +98,7 @@ interface PropsDato {
 
 /** Documento con lupa: «ver en el PDF». Como el de lucide, con la lupa más grande para que se distinga a este tamaño. */
 const Lupa = () => (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-[15px] h-[15px] shrink-0 text-[#b8102a]" aria-hidden>
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-[15px] h-[15px] shrink-0 text-marca-intenso" aria-hidden>
     <path d="M14 2v4a2 2 0 0 0 2 2h4" />
     <path d="M4.3 21.2A2 2 0 0 0 6 22h12a2 2 0 0 0 2-2V7l-5-5H6a2 2 0 0 0-2 2v3" />
     <circle cx="7" cy="14" r="3" />
@@ -113,7 +113,7 @@ function Traza({ campo, valor, T, activo, onVer }: PropsDato) {
       type="button"
       onClick={() => onVer({ campo, valor })}
       title={T.trazaAyuda}
-      className={cn(claseDato, 'items-center gap-1.5 px-2 py-0.5 text-xs text-left cursor-pointer transition-colors hover:border-[#b8102a]', activo && claseDatoActivo)}
+      className={cn(claseDato, 'items-center gap-1.5 px-2 py-0.5 text-xs text-left cursor-pointer transition-colors hover:border-marca-intenso', activo && claseDatoActivo)}
     >
       <span className="min-w-0 break-words">{valor}</span>
       <Lupa />
@@ -218,7 +218,7 @@ function Bloques({ bloques, pintar, dentro = false }: { bloques: Bloque[]; pinta
       case 'punto':
         return (
           <div key={i} className="grid grid-cols-[2.125rem_minmax(0,1fr)]">
-            <span className={cn('font-semibold tabular-nums', dentro ? 'text-slate-900' : 'text-[#820f21]')}>{b.numero}</span>
+            <span className={cn('font-semibold tabular-nums', dentro ? 'text-slate-900' : 'text-marca-oscuro')}>{b.numero}</span>
             <div className="min-w-0 space-y-2">
               <Bloques bloques={b.bloques} pintar={pintar} dentro />
             </div>
@@ -397,14 +397,14 @@ export const TarjetaEdicto = memo(function TarjetaEdicto({
       data-edicto={e.id}
       className={cn(
         '@container bg-white rounded-xl border shadow-[0_1px_2px_#0f172a0d,0_6px_16px_-8px_#0f172a1f] overflow-hidden scroll-mt-48 text-sm text-slate-700',
-        coincide ? 'border-[#da291c] ring-2 ring-[#da291c]/20' : 'border-[#c9ced6]',
+        coincide ? 'border-marca ring-2 ring-marca/20' : 'border-[#c9ced6]',
         activo && 'outline-4 outline-offset-2 outline-orange-400',
       )}
       aria-label={e.titulo}
       aria-current={activo || undefined}
     >
       {coincide && (
-        <div className="px-4 @min-[28.75rem]:px-6 py-2 bg-[#da291c] text-white text-sm font-semibold flex flex-wrap items-center gap-x-3 gap-y-1" role="status">
+        <div className="px-4 @min-[28.75rem]:px-6 py-2 bg-marca text-white text-sm font-semibold flex flex-wrap items-center gap-x-3 gap-y-1" role="status">
           <UserCheck className="w-4 h-4" />
           {r.coincidencias.map((c, i) => (
             <span key={i}>
@@ -560,8 +560,8 @@ export const TarjetaEdicto = memo(function TarjetaEdicto({
               {T.sinInfoAdicional}
             </p>
           ) : (
-            <section className="min-w-0 bg-white rounded-[10px] border border-[#820f21] overflow-hidden">
-              <h4 className="px-4 @min-[28.75rem]:px-6 py-2 bg-[#820f21] text-white text-sm font-semibold">{T.infoAdicional}</h4>
+            <section className="min-w-0 bg-white rounded-[10px] border border-marca-oscuro overflow-hidden">
+              <h4 className="px-4 @min-[28.75rem]:px-6 py-2 bg-marca-oscuro text-white text-sm font-semibold">{T.infoAdicional}</h4>
               <div className="p-4 @min-[28.75rem]:px-6 @min-[28.75rem]:py-4">
                 <div
                   data-info
@@ -573,7 +573,7 @@ export const TarjetaEdicto = memo(function TarjetaEdicto({
                   </div>
                 </div>
                 {tope && (
-                  <button type="button" onClick={() => setCompleto(!completo)} className="mt-2 flex items-center gap-1 text-[13px] font-semibold text-[#b8102a] hover:underline cursor-pointer" aria-expanded={completo}>
+                  <button type="button" onClick={() => setCompleto(!completo)} className="mt-2 flex items-center gap-1 text-[13px] font-semibold text-marca-intenso hover:underline cursor-pointer" aria-expanded={completo}>
                     <ChevronDown className={cn('w-4 h-4 transition-transform', completo && 'rotate-180')} aria-hidden />
                     {completo ? T.verMenos : T.verTodo}
                   </button>

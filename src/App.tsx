@@ -1,4 +1,4 @@
-// Monitor BOE · Edictos concursales · Diputación de Lugo · MencIA.
+// Monitor BOE · Edictos concursales. La identidad (logotipo, colores, pie) está en ./marca.
 // Misma estructura visual que la Calculadora LCSP: cabecera fija con logotipo, guía, historial e idioma; tarjeta de
 // bienvenida; tarjeta «Qué buscar» y, debajo, los resultados según llegan, con la barra de descarga fija arriba.
 import { AlertTriangle, CheckCircle2, FileDown, HelpCircle, History, Inbox, Info, Loader2, RotateCcw, Search, UserCheck } from 'lucide-react';
@@ -20,6 +20,8 @@ import { buscar, type PeticionBusqueda } from './lib/busqueda';
 import { excelBlob, jsonTexto } from './lib/excel';
 import { anotarVistos, borrarHistorial, cargarHistorial, cargarPreferencias, cargarVistos, guardarEnHistorial, guardarPreferencias, peticionDe, type EntradaHistorial } from './lib/historial';
 import { textos, type Idioma } from './lib/i18n';
+import { MARCA } from './marca';
+import { Pie } from './marca/Pie';
 import { paginar, POR_PAGINA } from './lib/paginar';
 import { coincideFiltro } from './lib/resaltar';
 import { informeMarkdown, informeMarkdownDescarga, tituloInforme, type DatosInforme } from './lib/informe';
@@ -126,7 +128,7 @@ export default function App() {
 
   useEffect(() => {
     document.documentElement.lang = idioma === 'gallego' ? 'gl' : 'es';
-    document.title = `${T.titulo} — ${idioma === 'gallego' ? 'Deputación de Lugo' : 'Diputación de Lugo'}`;
+    document.title = `${T.titulo} — ${MARCA.tituloPestana[idioma]}`;
     guardarPreferencias({ idioma });
   }, [idioma, T.titulo]);
   useEffect(() => guardarPreferencias({ ambito: peticion.ambito }), [peticion.ambito]);
@@ -455,12 +457,12 @@ export default function App() {
       <header ref={cabecera} className="bg-white border-b border-slate-200 sticky top-0 z-30">
         <div className="max-w-7xl mx-auto px-4 @min-[40rem]:px-6 @min-[64rem]:px-8 py-3 @min-[64rem]:h-20 flex flex-col @min-[64rem]:flex-row items-center justify-between gap-3 @min-[64rem]:gap-6">
           <div className="flex items-center gap-3 @min-[40rem]:gap-6 w-full @min-[64rem]:w-auto min-w-0">
-            <a href="https://mencia.deputacionlugo.org/" target="_blank" rel="noreferrer" className="shrink-0" aria-label="MencIA">
-              <img src="/images/mencia-rojo.svg" alt="MencIA" className="h-6 @min-[40rem]:h-11 w-auto" />
+            <a href={MARCA.enlace} target="_blank" rel="noreferrer" className="shrink-0" aria-label={MARCA.nombre}>
+              <img src={MARCA.logo} alt={MARCA.logoAlt} className={cn('w-auto', MARCA.logoClase)} />
             </a>
             <div className="border-l border-slate-200 pl-2 @min-[40rem]:pl-6 min-w-0">
               <h1 className="font-bold text-[11px] @min-[40rem]:text-lg leading-tight text-slate-900 @min-[40rem]:truncate">{T.titulo}</h1>
-              <p className="text-[8px] @min-[40rem]:text-xs text-slate-500 font-medium truncate">{T.subtitulo}</p>
+              <p className="text-[8px] @min-[40rem]:text-xs text-slate-500 font-medium @min-[40rem]:truncate">{T.subtitulo}</p>
             </div>
           </div>
           <div className="flex items-center gap-2 w-full @min-[64rem]:w-auto justify-end">
@@ -501,8 +503,8 @@ export default function App() {
         {/* Bienvenida */}
         <div className="mb-8 flex flex-col @min-[48rem]:flex-row items-start @min-[48rem]:items-center justify-between gap-6 bg-white border border-slate-200 rounded-2xl p-6 shadow-sm">
           <div className="flex items-start gap-4">
-            <div className="bg-red-50 p-2 rounded-lg shrink-0">
-              <HelpCircle className="w-6 h-6 text-[#da291c]" />
+            <div className="bg-marca-suave p-2 rounded-lg shrink-0">
+              <HelpCircle className="w-6 h-6 text-marca" />
             </div>
             <div>
               <h2 className="font-bold text-slate-900">{T.bienvenidaTitulo}</h2>
@@ -541,7 +543,7 @@ export default function App() {
                     <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
                       <div className="flex-1 min-w-[14rem]">
                         <p className="font-semibold text-slate-900">
-                          {buscando ? <Loader2 className="inline w-4 h-4 mr-2 -mt-0.5 animate-spin text-[#da291c]" /> : <CheckCircle2 className="inline w-4 h-4 mr-2 -mt-0.5 text-emerald-600" />}
+                          {buscando ? <Loader2 className="inline w-4 h-4 mr-2 -mt-0.5 animate-spin text-marca" /> : <CheckCircle2 className="inline w-4 h-4 mr-2 -mt-0.5 text-emerald-600" />}
                           {!buscando && todosSinSuplemento
                             ? T.sinSuplementoResumen
                             : busqueda.orden.length || !buscando
@@ -576,7 +578,7 @@ export default function App() {
                         {resultados.length > 0 && buscando && (
                           <div className="mt-1.5 flex items-center gap-2 text-xs text-slate-600">
                             <div className="h-1.5 w-40 bg-slate-200 rounded-full overflow-hidden">
-                              <div className="h-full bg-[#da291c] transition-all" style={{ width: `${(leidos / resultados.length) * 100}%` }} />
+                              <div className="h-full bg-marca transition-all" style={{ width: `${(leidos / resultados.length) * 100}%` }} />
                             </div>
                             {T.leidos(leidos, resultados.length)}
                           </div>
@@ -594,7 +596,7 @@ export default function App() {
                           </p>
                         )}
                         {lista.length > 0 && !buscando && resultados.length > 0 && (
-                          <p className={cn('mt-1 text-sm font-semibold flex items-center gap-1.5', numCoincidencias ? 'text-[#da291c]' : 'text-slate-500')}>
+                          <p className={cn('mt-1 text-sm font-semibold flex items-center gap-1.5', numCoincidencias ? 'text-marca' : 'text-slate-500')}>
                             <UserCheck className="w-4 h-4" />
                             {numCoincidencias ? T.coincidencias(numCoincidencias) : T.sinCoincidencias}
                           </p>
@@ -617,7 +619,7 @@ export default function App() {
                           onClick={() => descargar(txt(), nombreTxt(busqueda.extraccion ?? new Date()))}
                           disabled={buscando || aDescargar.length === 0}
                           title={hayFiltro ? T.descargarTxtFiltradoAyuda : T.descargarTxtAyuda}
-                          className="flex items-center gap-2 px-4 py-2 bg-[#da291c] text-white rounded-xl text-sm font-bold hover:bg-[#b82217] transition-colors shadow-sm cursor-pointer disabled:bg-slate-200 disabled:text-slate-400 disabled:cursor-not-allowed"
+                          className="flex items-center gap-2 px-4 py-2 bg-marca text-white rounded-xl text-sm font-bold hover:bg-marca-hover transition-colors shadow-sm cursor-pointer disabled:bg-slate-200 disabled:text-slate-400 disabled:cursor-not-allowed"
                         >
                           <FileDown className="w-4 h-4" />
                           {hayFiltro ? T.descargarTxtFiltrado(aDescargar.length, resultados.length) : T.descargarTxt}
@@ -737,20 +739,20 @@ export default function App() {
                         <input type="search" value={filtro} onChange={(e) => setFiltro(e.target.value)} placeholder={T.filtrar} aria-label={T.filtrar} className={cn(claseCampo, 'flex-1 min-w-[12rem] py-1.5')} />
                         {lista.length > 0 && numCoincidencias > 0 && (
                           <label className="flex items-center gap-1.5 text-sm text-slate-700 cursor-pointer">
-                            <input type="checkbox" checked={soloCoincidencias} onChange={(e) => setSoloCoincidencias(e.target.checked)} className="w-4 h-4 accent-[#da291c]" />
+                            <input type="checkbox" checked={soloCoincidencias} onChange={(e) => setSoloCoincidencias(e.target.checked)} className="w-4 h-4 accent-marca" />
                             {T.soloCoincidencias}
                           </label>
                         )}
                         {numLeer > 0 && (
                           <label className="flex items-center gap-1.5 text-sm text-slate-700 cursor-pointer">
-                            <input type="checkbox" checked={soloDudas} onChange={(e) => setSoloDudas(e.target.checked)} className="w-4 h-4 accent-[#da291c]" />
+                            <input type="checkbox" checked={soloDudas} onChange={(e) => setSoloDudas(e.target.checked)} className="w-4 h-4 accent-marca" />
                             {T.soloDudas}
                           </label>
                         )}
                         {hayFiltro && (
                           <span className="flex items-center gap-2 text-xs text-slate-600">
                             {T.mostrando(visibles.length, resultados.length)}
-                            <button type="button" onClick={quitarFiltros} className="font-semibold text-[#da291c] hover:underline cursor-pointer">
+                            <button type="button" onClick={quitarFiltros} className="font-semibold text-marca hover:underline cursor-pointer">
                               {T.quitarFiltros}
                             </button>
                           </span>
@@ -811,7 +813,7 @@ export default function App() {
       </main>
 
       <footer className="mt-16 border-t border-slate-200 py-6 text-center text-xs text-slate-400 space-y-1">
-        <p>{T.pie}</p>
+        <Pie idioma={idioma} />
         <p>{T.avisoApoyo}</p>
       </footer>
       </div>

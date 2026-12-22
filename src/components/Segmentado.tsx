@@ -55,7 +55,7 @@ export function Casilla({
 }) {
   return (
     <label className="flex items-start gap-2 cursor-pointer">
-      <input type="checkbox" checked={marcada} onChange={(e) => onCambiar(e.target.checked)} className="mt-0.5 w-4 h-4 accent-[#da291c] cursor-pointer shrink-0" />
+      <input type="checkbox" checked={marcada} onChange={(e) => onCambiar(e.target.checked)} className="mt-0.5 w-4 h-4 accent-marca cursor-pointer shrink-0" />
       <span>
         <span className="flex items-center gap-1.5 text-sm font-medium text-slate-700">
           {texto}
@@ -68,7 +68,7 @@ export function Casilla({
 }
 
 export const claseCampo =
-  'w-full px-3 py-2 bg-white border border-slate-200 rounded-lg text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#da291c]/30 focus:border-[#da291c]';
+  'w-full px-3 py-2 bg-white border border-slate-200 rounded-lg text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-marca/30 focus:border-marca';
 
 export const claseEtiqueta = 'block text-xs font-semibold text-slate-600 mb-1';
 

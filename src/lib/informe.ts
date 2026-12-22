@@ -7,6 +7,7 @@ import { textos, type Idioma } from './i18n.js';
 import { informacionPara } from './apartados.js';
 import { avisosEdicto, avisosGenerales, hayQueLeer, sinNumeroCompleto } from './avisos.js';
 import { SIN_DATO, datosParaCruce, deudoresDe } from './deudores.js';
+import { MARCA } from '../marca/index.js';
 import { FILA_AVISO } from './marca.js';
 import type { Coincidencia } from './vigilancia.js';
 
@@ -77,7 +78,7 @@ const L = {
     sinDetalle: 'No se pudo leer el edicto: consúltelo en el BOE.',
     ninguno: 'No hay edictos que mostrar con estos criterios.',
     final: (fecha: string) =>
-      `Herramienta de apoyo: el texto oficial es el del BOE. Los datos se extraen de forma automática de cada edicto; compruébelos en su PDF firmado antes de actuar. El informe contiene datos personales publicados en el Tablón Edictal Judicial Único. Consulta del ${fecha} · Monitor de edictos concursales del BOE · MencIA.`,
+      `Herramienta de apoyo: el texto oficial es el del BOE. Los datos se extraen de forma automática de cada edicto; compruébelos en su PDF firmado antes de actuar. El informe contiene datos personales publicados en el Tablón Edictal Judicial Único. Consulta del ${fecha} · Monitor de edictos concursales del BOE · ${MARCA.nombre}.`,
   },
   gallego: {
     titulo: 'Edictos concursais',
@@ -118,7 +119,7 @@ const L = {
     sinDetalle: 'Non se puido ler o edicto: consúlteo no BOE.',
     ninguno: 'Non hai edictos que amosar con estes criterios.',
     final: (fecha: string) =>
-      `Ferramenta de apoio: o texto oficial é o do BOE. Os datos extráense de forma automática de cada edicto; compróbeos no seu PDF asinado antes de actuar. O informe contén datos persoais publicados no Tablón Edictal Judicial Único. Consulta do ${fecha} · Monitor de edictos concursais do BOE · MencIA.`,
+      `Ferramenta de apoio: o texto oficial é o do BOE. Os datos extráense de forma automática de cada edicto; compróbeos no seu PDF asinado antes de actuar. O informe contén datos persoais publicados no Tablón Edictal Judicial Único. Consulta do ${fecha} · Monitor de edictos concursais do BOE · ${MARCA.nombre}.`,
   },
 } satisfies Record<Idioma, unknown>;
 

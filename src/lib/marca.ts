@@ -1,11 +1,12 @@
-// Marca común del Word y el PDF: colores de MencIA, logotipo y textos de la banda y el pie.
+// Marca común del Word y el PDF: colores, logotipo y textos de la banda y el pie. Lo propio de la marca, en ../marca.
+import { MARCA } from '../marca/index.js';
 import { VERSION } from './version.js';
 
-export const ROJO_OSCURO = '820F21'; // rojo oscuro de MencIA
-export const ROJO = 'B8102A'; // rojo de MencIA
+export const MARCA_OSCURO = MARCA.documento.oscuro;
+export const ACENTO = MARCA.documento.acento;
 export const OSCURO = '0F172A';
 export const GRIS = '64748B';
-export const ROSA_SUAVE = 'F5CDD2'; // texto secundario sobre la banda roja
+export const MARCA_SUAVE = MARCA.documento.suave; // texto secundario sobre la banda
 
 /** Etiqueta de las filas de aviso de las tablas, igual en los dos idiomas, y su fondo naranja claro. */
 export const FILA_AVISO = 'Aviso';
@@ -19,11 +20,11 @@ export interface Logo {
 }
 
 /** Logotipo de la cabecera: el SVG de /public convertido a PNG con el canvas del navegador. Fuera del navegador, null. */
-export async function logoMencia(ancho = 1400): Promise<Logo | null> {
+export async function logoDocumento(ancho = 1400): Promise<Logo | null> {
   try {
     if (typeof Image === 'undefined' || typeof document === 'undefined') return null;
     const img = new Image();
-    img.src = '/images/mencia-rojo.svg';
+    img.src = MARCA.logo;
     await img.decode();
     const proporcion = img.naturalHeight / img.naturalWidth;
     const lienzo = document.createElement('canvas');
@@ -34,7 +35,7 @@ export async function logoMencia(ancho = 1400): Promise<Logo | null> {
     if (!blob) return null;
     return { bytes: new Uint8Array(await blob.arrayBuffer()), proporcion };
   } catch {
-    // Sin logotipo el documento sale igual, con «MencIA» escrito
+    // Sin logotipo el documento sale igual, con el nombre escrito
     return null;
   }
 }
@@ -50,6 +51,6 @@ export const textosDocumento = (idioma: IdiomaDoc | undefined, titulo?: string, 
     titulo: titulo?.trim() || (gl ? 'Edictos concursais' : 'Edictos concursales'),
     aplicacion: gl ? 'MONITOR DE EDICTOS CONCURSAIS DO BOE' : 'MONITOR DE EDICTOS CONCURSALES DEL BOE',
     pieBanda: `${subtitulo ?? (gl ? 'Informe da busca' : 'Informe de la búsqueda')}  ·  ${fecha}`,
-    piePagina: gl ? `Monitor de edictos concursais do BOE · Versión ${VERSION} · MencIA · Páxina` : `Monitor de edictos concursales del BOE · Versión ${VERSION} · MencIA · Página`,
+    piePagina: gl ? `Monitor de edictos concursais do BOE · Versión ${VERSION} · ${MARCA.nombre} · Páxina` : `Monitor de edictos concursales del BOE · Versión ${VERSION} · ${MARCA.nombre} · Página`,
   };
 };

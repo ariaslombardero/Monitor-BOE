@@ -277,7 +277,7 @@ export function VisorEdicto({
     <aside className="fixed top-0 right-0 z-40 h-full w-full lg:w-[50vw] bg-slate-100 border-l border-slate-300 shadow-2xl flex flex-col" aria-label={T.visorTitulo}>
       <div className="bg-white border-b border-slate-200 px-4 py-3 space-y-2">
         <div className="flex items-start gap-2">
-          <FileText className="w-4 h-4 text-[#da291c] shrink-0 mt-0.5" />
+          <FileText className="w-4 h-4 text-marca shrink-0 mt-0.5" />
           <div className="flex-1 min-w-0">
             <p className="font-semibold text-sm text-slate-800 line-clamp-2">{e.titulo}</p>
             <p className="text-[11px] text-slate-500">

@@ -23,7 +23,7 @@ export function HistorialConsultas({
   const T = textos(idioma);
   const cuando = (iso: string) => new Date(iso).toLocaleString(idioma === 'gallego' ? 'gl-ES' : 'es-ES', { dateStyle: 'short', timeStyle: 'short', timeZone: 'Europe/Madrid' });
   return (
-    <Ventana abierta={abierta} onCambiar={onCambiar} titulo={T.historialTitulo} icono={<History className="w-5 h-5 text-[#da291c]" />} cerrar={T.cerrar}>
+    <Ventana abierta={abierta} onCambiar={onCambiar} titulo={T.historialTitulo} icono={<History className="w-5 h-5 text-marca" />} cerrar={T.cerrar}>
       <p className="text-sm text-slate-500 mb-4">{T.historialAyuda}</p>
       {entradas.length === 0 ? (
         <p className="text-sm text-slate-400 py-6 text-center">{T.historialVacio}</p>
@@ -44,7 +44,7 @@ export function HistorialConsultas({
                     <span className="block text-xs text-slate-500">{cuando(e.cuando)}</span>
                   </span>
                   {e.coincidencias > 0 && (
-                    <span className="flex items-center gap-1 text-xs font-bold text-[#da291c]">
+                    <span className="flex items-center gap-1 text-xs font-bold text-marca">
                       <UserCheck className="w-3.5 h-3.5" />
                       {e.coincidencias}
                     </span>

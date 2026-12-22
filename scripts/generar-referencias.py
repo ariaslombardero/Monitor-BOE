@@ -45,7 +45,7 @@ v1.datetime = HoraFija
 REALES = RAIZ / 'pruebas' / 'reales'
 FIXTURES = RAIZ / 'src' / 'lib' / '__fixtures__'
 GAL = {'A Coruña', 'Lugo', 'Ourense', 'Pontevedra'}
-UA = {'User-Agent': 'MonitorBOE-MencIA/2.0 (pruebas; Diputacion de Lugo)'}
+UA = {'User-Agent': 'MonitorBOE/2.0 (pruebas)'}
 
 
 def url_indice(fecha):

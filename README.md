@@ -7,16 +7,20 @@
 ![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?style=for-the-badge&logo=typescript)
 ![TailwindCSS](https://img.shields.io/badge/TailwindCSS-4-06B6D4?style=for-the-badge&logo=tailwindcss)
 ![Vitest](https://img.shields.io/badge/Vitest-pruebas-6E9F18?style=for-the-badge&logo=vitest)
-![Versión](https://img.shields.io/badge/Versión-2.0-B8102A?style=for-the-badge)
+![Versión](https://img.shields.io/badge/Versión-2.0-1D4ED8?style=for-the-badge)
 ![Estado](https://img.shields.io/badge/Estado-Activo-success?style=for-the-badge)
 
 **Busca en el Tablón Edictal Judicial Único del BOE los edictos de procedimientos concursales, extrae sus datos y genera informes descargables, con el PDF firmado de cada edicto a un clic.**
 
-<br/>
-
-### [🚀 Abrir la aplicación](https://monitorboe.vercel.app)
+> **Proyecto personal y demo pública.** No es un servicio oficial de ninguna administración.
 
 <br/>
+
+### [🚀 Abrir la aplicación](https://monitorboe.vercel.app) · [▶️ Ver el vídeo de presentación](https://vimeo.com/1257257905)
+
+<br/>
+
+<a href="https://vimeo.com/1257257905"><img src="./docs/capturas/demo.webp" alt="Demostración con edictos inventados: al pulsar el CIF/DNI/NIE de una tarjeta se abre el PDF firmado y dos rotuladores marcan las líneas del deudor y de su número" width="100%" /></a>
 
 <img src="./docs/capturas/inicio.png" alt="Monitor de edictos concursales del BOE al iniciarse: el ámbito, las fechas y el botón Buscar edictos" width="100%" />
 
@@ -38,7 +42,7 @@ El **Monitor de edictos concursales del BOE** es una aplicación web que busca e
 
 **Nota sobre el uso:** Esta aplicación está pensada como un apoyo para facilitar la labor del personal técnico y administrativo. No pretende sustituir el criterio técnico, la supervisión ni la capacidad de decisión del personal especializado ni de los servicios jurídicos. El texto oficial es siempre el del BOE.
 
-> 🏛️ Esta aplicación forma parte del conjunto de herramientas tecnológicas de [**MencIA**](https://mencia.deputacionlugo.org/), la estrategia de Inteligencia Artificial de la Diputación de Lugo.
+> 🏛️ **Versión para la Administración.** Esta es la versión personal y pública. Existe una adaptación para [**MencIA**](https://mencia.deputacionlugo.org/), la estrategia de IA de la Diputación de Lugo, que se mantiene por separado. Esta demo no es un servicio oficial de la entidad.
 
 > [!NOTE]
 > **Privacidad:** la aplicación no tiene base de datos ni guarda edictos: cada búsqueda lee el BOE en ese momento, y las funciones del servidor solo hacen de pasarela porque el BOE no deja leer sus páginas desde el navegador. La lista de deudores, el historial y las preferencias se guardan solo en tu navegador, y el cruce se hace en tu equipo. No usa modelos de IA.
@@ -62,7 +66,7 @@ El **Monitor de edictos concursales del BOE** es una aplicación web que busca e
 - 📋 **Copiar un dato** — Junto al deudor, el CIF/DNI/NIE, el número y la fecha, un icono copia solo ese dato, listo para pegarlo en otra aplicación.
 - 🔐 **CVE de cada edicto** — El código de verificación electrónica solo figura en el PDF firmado y, pasados los 4 meses de acceso libre, es lo que permite encontrar el edicto. La aplicación lo lee y lo muestra en la tarjeta, en el visor (con botón para copiarlo) y en los informes.
 - 👥 **Cruce con su lista (opcional)** — Se pega o se importa (hoja de cálculo, CSV o texto) una lista de CIF/DNI/NIE y nombres. Los edictos que coinciden salen primero y dicen por qué: por CIF/DNI/NIE en cualquier formato, por el número si el control está equivocado, por el NIF parcial o por el nombre, sin tildes y en cualquier orden.
-- 📑 **Informes** — En PDF, Word o Markdown, con el diseño de los documentos de MencIA: la búsqueda, los suplementos consultados, los avisos y cada edicto con su referencia, su CVE, el enlace al PDF firmado y la información adicional. También Excel, JSON y «Copiar el TXT».
+- 📑 **Informes** — En PDF, Word o Markdown, con la misma identidad que la aplicación: la búsqueda, los suplementos consultados, los avisos y cada edicto con su referencia, su CVE, el enlace al PDF firmado y la información adicional. También Excel, JSON y «Copiar el TXT».
 - 🕘 **Historial** — Las 20 últimas búsquedas, en este navegador, para repetirlas con un clic. Los edictos que no estaban en la búsqueda anterior se marcan como **Nuevo**.
 - 📘 **Guía de uso** — La consulta diaria en tres pasos, qué datos se muestran, las descargas, el cruce y el PDF firmado, y qué es el Tablón Edictal Judicial Único. La versión larga está en [docs/MANUAL_USUARIO.md](docs/MANUAL_USUARIO.md).
 - 🌐 **Galego y castellano**.
@@ -151,16 +155,17 @@ monitor-boe/
 │   ├── edicto.ts               # Datos de un edicto
 │   ├── pdf.ts                  # PDF firmado, para el visor
 │   └── cve.ts                  # CVE del PDF firmado
-├── public/                     # Favicon, logotipo de MencIA e imagen para redes
+├── public/                     # Icono, logotipo e imagen para compartir
 ├── scripts/
 │   ├── generar-referencias.py  # Valores de referencia con la versión anterior y edictos de prueba
 │   └── referencia_v1.py        # Funciones de extracción de la versión anterior, sin cambios
 ├── docs/
 │   ├── MANUAL_USUARIO.md       # Manual completo
-│   ├── capturas/               # Capturas del README (datos personales difuminados)
+│   ├── capturas/               # Capturas del README (con edictos inventados)
 │   └── ANALISIS_TEJU.md        # Qué publica el Tablón sobre procedimientos concursales
 └── src/
     ├── App.tsx                 # Cabecera, bienvenida, búsqueda, resultados, descargas y pie
+    ├── marca/                  # Identidad: logotipo, colores, pie y textos propios
     ├── components/
     │   ├── BuscarEdictos.tsx   # Ámbito, fechas y botón de búsqueda
     │   ├── TarjetaEdicto.tsx   # Datos (ver en el PDF y copiar), información adicional y resto del edicto
@@ -174,7 +179,7 @@ monitor-boe/
         ├── parser.ts · deudores.ts · nif.ts · apartados.ts   # Extracción y validación de los datos del edicto
         ├── busqueda.ts         # Búsqueda en el navegador, ocho edictos a la vez
         ├── txt.ts · excel.ts · informe.ts      # TXT, Excel, JSON e informe
-        ├── pdfExporter.ts · docxExporter.ts · marca.ts   # Informe con el diseño de MencIA
+        ├── pdfExporter.ts · docxExporter.ts · marca.ts   # Informe en PDF y Word
         ├── vigilancia.ts       # Cruce con la lista de deudores
         ├── trazas.ts · resaltar.ts   # Marcas en el PDF y en el texto
         ├── ordenar.ts          # Puntos, importes y párrafos de la información adicional
@@ -246,12 +251,12 @@ Es una aplicación Vite con funciones en `api/`: Vercel detecta las dos cosas si
 <td width="50%"><img src="./docs/capturas/visor.png" alt="Vista dividida: la tarjeta del edicto a la izquierda y su PDF firmado a la derecha, con el CIF/DNI/NIE marcado en naranja" /><br/><sub><b>Vista dividida</b>: al pulsar el CIF/DNI/NIE, el PDF firmado lo marca en naranja; el deudor, en amarillo.</sub></td>
 </tr>
 <tr>
-<td width="50%"><img src="./docs/capturas/resultados.png" alt="Resultados de once días con el viernes 04/12 elegido y un CIF/DNI/NIE con la letra de control equivocada" /><br/><sub><b>Resultados</b>: once días de Galicia con un día elegido; el TXT descarga solo esos 9 edictos.</sub></td>
+<td width="50%"><img src="./docs/capturas/resultados.png" alt="Resultados de tres suplementos con el martes 22/12 elegido y un CIF/DNI/NIE con la letra de control equivocada" /><br/><sub><b>Resultados</b>: cinco días de Galicia con uno elegido; el TXT descarga solo esos 5 edictos.</sub></td>
 <td width="50%"><img src="./docs/capturas/descargas.png" alt="Menú Más con los informes en PDF, Word y Markdown, Excel, JSON y Copiar el TXT" /><br/><sub><b>Descargas</b>: el TXT de siempre y, en «Más», el informe en PDF, Word o Markdown, Excel y JSON.</sub></td>
 </tr>
 </table>
 
-En las capturas, los datos personales de los edictos (nombres, CIF/DNI/NIE, información adicional, texto del PDF y CVE) están difuminados.
+Todos los edictos que se ven en las capturas, en la animación y en el vídeo son inventados: nombres, CIF/DNI/NIE, referencias y PDF.
 
 La guía de la propia aplicación y el [manual de usuario](./docs/MANUAL_USUARIO.md) lo explican con ejemplos.
 

@@ -45,7 +45,7 @@ export function ListaVigilancia({
   const leida = useMemo(() => leerLista(texto), [texto]);
 
   return (
-    <Ventana abierta={abierta} onCambiar={onCambiar} titulo={T.listaTitulo} icono={<UserCheck className="w-5 h-5 text-[#da291c]" />} cerrar={T.cerrar}>
+    <Ventana abierta={abierta} onCambiar={onCambiar} titulo={T.listaTitulo} icono={<UserCheck className="w-5 h-5 text-marca" />} cerrar={T.cerrar}>
       <p className="text-sm text-slate-600 mb-3 flex items-start gap-2">
         <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
         {T.listaAyuda}
